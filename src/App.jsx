@@ -9,7 +9,7 @@ function Brand(){return <a className="brand" href="#home"><svg className="mark" 
 export default function App(){
  const [darkMode,setDarkMode]=useState(()=>typeof localStorage!=='undefined'&&localStorage.getItem('locahome-theme')==='dark')
  const [listings,setListings]=useState([]),[loading,setLoading]=useState(true),[category,setCategory]=useState('Tous')
- const [destination,setDestination]=useState(''),[selectedListing,setSelectedListing]=useState(null),[user,setUser]=useState(null),[favorites,setFavorites]=useState([]),[modal,setModal]=useState(false),[mode,setMode]=useState('login')
+ const [destination,setDestination]=useState(''),[selectedListing,setSelectedListing]=useState(null),[user,setUser]=useState(null),[favorites,setFavorites]=useState([]),[identityStatus,setIdentityStatus]=useState('unverified'),[modal,setModal]=useState(false),[mode,setMode]=useState('login')
  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[message,setMessage]=useState('')
  const [profile,setProfile]=useState({full_name:'',phone:'',country:'',city:'',birth_year:''}),[profileOpen,setProfileOpen]=useState(false),[profileMessage,setProfileMessage]=useState(''),[profileSaving,setProfileSaving]=useState(false)
  const [hostOpen,setHostOpen]=useState(false),[hostStatus,setHostStatus]=useState('none'),[hostForm,setHostForm]=useState({host_kind:'individual',legal_name:'',business_name:'',phone:'',city:''}),[hostMessage,setHostMessage]=useState(''),[hostSaving,setHostSaving]=useState(false)
