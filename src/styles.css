@@ -141,3 +141,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+/* Brand mark and wordmark consistency */
+.brand{flex-shrink:0;gap:11px;line-height:1}
+.brand>span{min-width:0}
+.brand .wordmark{font:800 21px/1 Manrope,sans-serif;letter-spacing:-1.1px;white-space:nowrap}
+.brand small{white-space:nowrap;line-height:1.25}
+.mark{display:block;flex:0 0 42px;width:42px;height:42px;padding:5px;border-radius:13px}
+.foot .brand .wordmark{color:#fff}
+.dark-mode .foot .brand .wordmark{color:#fff}
+@media(max-width:680px){
+  .brand{gap:8px}
+  .brand .wordmark{font-size:18px}
+  .brand small{font-size:6px;letter-spacing:.8px}
+  .mark{flex-basis:36px;width:36px;height:36px;padding:4px;border-radius:11px}
+}
