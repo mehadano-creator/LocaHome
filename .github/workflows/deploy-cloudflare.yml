@@ -1,0 +1,41 @@
+name: Build and deploy to Cloudflare Workers
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://jiedaiymjjyumjxwldao.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_4i0t2PmZldsM-9grZW8_MQ_1ycQJIZU
+
+  deploy:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://jiedaiymjjyumjxwldao.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_4i0t2PmZldsM-9grZW8_MQ_1ycQJIZU
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
