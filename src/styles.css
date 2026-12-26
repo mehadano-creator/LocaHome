@@ -261,3 +261,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 #home[dir="rtl"] .dialog .close{left:14px;right:auto}
 #home[dir="rtl"] .profile-grid,#home[dir="rtl"] .space-grid{direction:rtl}
 #home[dir="rtl"] .language-picker{direction:rtl}
+
+
+/* Compact, accessible language selector */
+.language-picker{gap:7px;min-height:38px;padding:6px 10px;border-radius:999px;border-color:var(--line,#ddd);background:var(--surface,#fff);box-shadow:0 2px 8px rgba(16,29,44,.04);transition:border-color .18s ease,box-shadow .18s ease}
+.language-picker:hover,.language-picker:focus-within{border-color:var(--accent,#31c6a0);box-shadow:0 0 0 3px rgba(49,198,160,.12)}
+.language-globe{display:inline-grid;place-items:center;flex:0 0 20px;width:20px;height:20px;font-size:16px;line-height:1}
+.language-picker select{max-width:104px;padding:2px 14px 2px 0;appearance:auto;font-weight:700;cursor:pointer}
+.dark-mode .language-picker{background:#17232b;border-color:#354850;color:#edf4f2}
+.dark-mode .language-picker option{background:#17232b;color:#edf4f2}
+@media(max-width:680px){.language-picker{display:inline-flex;flex:0 0 auto;min-height:36px;padding:5px 9px;font-size:11px}.language-globe{font-size:15px}.language-picker select{max-width:92px;font-size:11px}}
