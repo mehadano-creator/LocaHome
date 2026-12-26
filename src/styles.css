@@ -354,3 +354,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .virtual-tour-frame{display:block;width:100%;height:320px;border:0;border-radius:14px;margin:12px 0}
 @media(max-width:850px){.plus-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.locahome-plus{padding:18px;margin:22px 12px}}
 @media(max-width:560px){.plus-grid{grid-template-columns:1fr}.virtual-tour-frame{height:240px}.price-suggestion-list>div{align-items:flex-start;flex-direction:column}}
+
+
+/* Listing engagement and calendar */
+.listing-engagement{display:grid;gap:10px;margin:12px 0 18px}
+.listing-engagement>small{color:var(--muted,#777);font-size:.78rem}
+.recent-listings{display:grid;gap:10px;margin-top:6px}
+.recent-listings h3{font-size:.95rem;margin:0}
+.recent-listings>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.recent-listings>div>button{display:grid;gap:5px;text-align:left;padding:11px;border:1px solid var(--line,#e5e7eb);border-radius:12px;background:var(--surface,#fff);color:inherit;min-width:0}
+.recent-listings b{font-size:.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recent-listings span{font-size:.75rem;color:var(--muted,#777)}
+.recent-listings strong{font-size:.8rem;color:var(--accent,#31c6a0)}
+@media(max-width:480px){.recent-listings>div{grid-template-columns:1fr}}
