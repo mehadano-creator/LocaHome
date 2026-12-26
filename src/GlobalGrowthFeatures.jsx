@@ -1,0 +1,106 @@
+import { useEffect, useMemo, useState } from 'react'
+
+const money = (value, currency='MAD') => `${Number(value||0).toLocaleString('fr-FR')} ${currency}`
+const nightPrice = item => Number(item.price_per_night || item.price_per_month || 0)
+const priceUnit = item => item.price_per_night ? ' / nuit' : ' / mois'
+
+function SuperhostBadge({ average, reviews, completed }) {
+  const earned = Number(average) >= 4.8 && reviews >= 10 && completed >= 5
+  return <span className={earned ? 'lh-superhost earned' : 'lh-superhost'}>{earned ? '✦ Superhost LocaHome' : 'Hôte en progression'}</span>
+}
+
+function CityExplorer({ listings, onChoose }) {
+  const cities = useMemo(() => {
+    const grouped = new Map()
+    listings.filter(x => x.status === 'published' && x.city).forEach(x => {
+      const key = x.city.trim()
+      if (!grouped.has(key)) grouped.set(key, { city:key, country:x.country || 'Maroc', count:0, min:Infinity, image:x.imageUrl })
+      const row = grouped.get(key); row.count += 1
+      const p = nightPrice(x); if (p > 0) row.min = Math.min(row.min,p)
+      if (!row.image && x.imageUrl) row.image = x.imageUrl
+    })
+    return [...grouped.values()].sort((a,b)=>b.count-a.count).slice(0,8)
+  }, [listings])
+  if (!cities.length) return null
+  return <section className="lh-feature-section"><div className="lh-section-heading"><small>EXPLOREZ LE MAROC</small><h2>Destinations populaires</h2><p>Découvrez les logements disponibles par ville.</p></div><div className="lh-city-grid">{cities.map(city=><button key={city.city} className="lh-city-card" onClick={()=>onChoose(city.city)} style={{backgroundImage:city.image?'linear-gradient(0deg,rgba(9,20,32,.78),rgba(9,20,32,.05)),url('+city.image+')':undefined}}><b>{city.city}</b><span>{city.count} logement(s) · {city.min<Infinity?'Dès '+money(city.min):'Prix sur demande'}</span></button>)}</div></section>
+}
+
+function PriceMap({ listings, onSelect }) {
+  const located = listings.filter(x=>x.status==='published' && Number.isFinite(Number(x.latitude)) && Number.isFinite(Number(x.longitude)) && x.latitude!==null && x.longitude!==null)
+  if (!located.length) return <section className="lh-feature-section"><div className="lh-section-heading"><small>CARTE DES PRIX</small><h2>Explorez sur la carte</h2><p>Les annonces avec coordonnées GPS apparaîtront ici dès qu’elles seront géolocalisées.</p></div></section>
+  const lats=located.map(x=>Number(x.latitude)), lons=located.map(x=>Number(x.longitude))
+  const minLat=Math.min(...lats)-.08, maxLat=Math.max(...lats)+.08, minLon=Math.min(...lons)-.08, maxLon=Math.max(...lons)+.08
+  const bbox=[minLon,minLat,maxLon,maxLat].join('%2C')
+  return <section className="lh-feature-section"><div className="lh-section-heading"><small>CARTE DES PRIX</small><h2>Comparez les prix par emplacement</h2><p>{located.length} logement(s) géolocalisé(s).</p></div><div className="lh-map-layout"><iframe title="Carte des logements LocaHome" loading="lazy" src={'https://www.openstreetmap.org/export/embed.html?bbox='+bbox+'&layer=mapnik'}/><div className="lh-map-prices">{located.slice(0,8).map(x=><button key={x.id} onClick={()=>onSelect(x)}><b>{money(nightPrice(x),x.currency)}</b><span>{x.title} · {x.city}</span></button>)}</div></div></section>
+}
+
+function PriceAlert({ supabase, user, listing }) {
+  const [target,setTarget]=useState(String(Math.max(1,Math.floor(nightPrice(listing)*.9))))
+  const [status,setStatus]=useState('')
+  const [busy,setBusy]=useState(false)
+  if (!user || !nightPrice(listing)) return null
+  async function save() {
+    const amount=Number(target)
+    if (!Number.isFinite(amount)||amount<=0||amount>=nightPrice(listing)) { setStatus('Choisissez un prix inférieur au prix actuel.'); return }
+    setBusy(true);setStatus('')
+    const {error}=await supabase.from('price_alerts').upsert({user_id:user.id,listing_id:listing.id,target_price:amount,currency:listing.currency||'MAD',active:true},{onConflict:'user_id,listing_id'})
+    setBusy(false);setStatus(error?error.message:'Alerte enregistrée. Nous suivrons votre prix cible.')
+  }
+  return <div className="lh-alert-box"><label>Me prévenir si le prix passe sous <input type="number" min="1" value={target} onChange={e=>setTarget(e.target.value)}/> {listing.currency||'MAD'}</label><button className="secondary" disabled={busy} onClick={save}>{busy?'Enregistrement…':'Créer une alerte prix'}</button>{status&&<small>{status}</small>}</div>
+}
+
+function HostGrowthDashboard({ supabase, user, listings }) {
+  const [rows,setRows]=useState([])
+  const [bookings,setBookings]=useState([])
+  const [reviews,setReviews]=useState([])
+  const [offers,setOffers]=useState([])
+  const [loading,setLoading]=useState(false)
+  const [offerForm,setOfferForm]=useState({listing_id:'',title:'Offre saisonnière',discount_percent:'10',starts_on:'',ends_on:''})
+  const [message,setMessage]=useState('')
+  const [busy,setBusy]=useState(false)
+  useEffect(()=>{let active=true; if(!user)return; (async()=>{setLoading(true);const [l,b]=await Promise.all([supabase.from('listings').select('id,title,status').eq('host_id',user.id),supabase.from('bookings').select('id,status').eq('host_id',user.id)]);const ids=(l.data||[]).map(x=>x.id);const r=ids.length?await supabase.from('reviews').select('rating,listing_id').in('listing_id',ids):{data:[]};const o=await supabase.from('seasonal_offers').select('id,title,discount_percent,starts_on,ends_on,listing_id,active').eq('host_id',user.id).order('created_at',{ascending:false}).limit(10);if(active){setRows(l.data||[]);setBookings(b.data||[]);setReviews(r.data||[]);setOffers(o.data||[]);setLoading(false)}})();return()=>{active=false}},[user?.id])
+  const completed=bookings.filter(x=>x.status==='completed').length
+  const avg=reviews.length?reviews.reduce((a,x)=>a+Number(x.rating||0),0)/reviews.length:0
+  async function createOffer(e){e.preventDefault();setBusy(true);setMessage('');const listing=rows.find(x=>x.id===offerForm.listing_id);if(!listing){setBusy(false);setMessage('Choisissez une annonce.');return}const {error}=await supabase.from('seasonal_offers').insert({host_id:user.id,...offerForm,discount_percent:Number(offerForm.discount_percent),active:true});setBusy(false);setMessage(error?error.message:'Offre saisonnière créée.');if(!error){const q=await supabase.from('seasonal_offers').select('id,title,discount_percent,starts_on,ends_on,listing_id,active').eq('host_id',user.id).order('created_at',{ascending:false}).limit(10);setOffers(q.data||[])}}
+  return <section className="lh-feature-section"><div className="lh-section-heading"><small>ESPACE PARTENAIRE</small><h2>Tableau de bord hôte</h2><p>Suivez vos performances et gérez vos offres.</p></div>{loading?<p>Chargement des statistiques…</p>:<><div className="lh-metric-grid"><div><b>{rows.length}</b><span>Annonces</span></div><div><b>{rows.filter(x=>x.status==='published').length}</b><span>Publiées</span></div><div><b>{bookings.length}</b><span>Réservations</span></div><div><b>{completed}</b><span>Séjours terminés</span></div><div><b>{avg?avg.toFixed(1)+'/5':'—'}</b><span>Note moyenne</span></div></div><SuperhostBadge average={avg} reviews={reviews.length} completed={completed}/><p className="lh-muted">Le statut Superhost est calculé automatiquement : note ≥ 4,8, au moins 10 avis et 5 séjours terminés.</p></>}
+  <div className="lh-offer-manager"><h3>Créer une offre saisonnière</h3>{!rows.length?<p>Ajoutez d’abord une annonce.</p>:<form onSubmit={createOffer}><label>Logement<select required value={offerForm.listing_id} onChange={e=>setOfferForm(p=>({...p,listing_id:e.target.value}))}><option value="">Choisir une annonce</option>{rows.map(x=><option key={x.id} value={x.id}>{x.title}</option>)}</select></label><label>Nom de l’offre<input required maxLength="100" value={offerForm.title} onChange={e=>setOfferForm(p=>({...p,title:e.target.value}))}/></label><div className="profile-grid"><label>Réduction (%)<input type="number" min="1" max="80" value={offerForm.discount_percent} onChange={e=>setOfferForm(p=>({...p,discount_percent:e.target.value}))}/></label><label>Début<input type="date" required value={offerForm.starts_on} onChange={e=>setOfferForm(p=>({...p,starts_on:e.target.value}))}/></label><label>Fin<input type="date" min={offerForm.starts_on} required value={offerForm.ends_on} onChange={e=>setOfferForm(p=>({...p,ends_on:e.target.value}))}/></label></div><button className="primary" disabled={busy}>{busy?'Création…':'Publier l’offre'}</button></form>}{message&&<p className="lh-muted">{message}</p>}{offers.length>0&&<div className="lh-offer-list">{offers.map(o=><div key={o.id}><b>{o.title}</b><span>-{o.discount_percent}% · {o.starts_on} → {o.ends_on}</span></div>)}</div>}</div></section>
+}
+
+function LoyaltyPanel({ supabase, user }) {
+  const [points,setPoints]=useState(null)
+  useEffect(()=>{let active=true;if(!user){setPoints(null);return}supabase.from('bookings').select('id').eq('guest_id',user.id).eq('status','completed').then(({data,error})=>{if(active)setPoints(error?0:(data||[]).length*50)});return()=>{active=false}},[user?.id])
+  if(!user)return null
+  const score=points||0, next=1000-(score%1000)
+  return <section className="lh-feature-section"><div className="lh-section-heading"><small>LOCAHOME REWARDS</small><h2>Programme fidélité</h2><p>Gagnez 50 points pour chaque séjour terminé.</p></div><div className="lh-loyalty-card"><b>{score.toLocaleString('fr-FR')} points</b><span>{Math.floor(score/1000)>0?'Niveau fidèle':'Niveau découverte'}</span><div className="lh-progress"><i style={{width:(score%1000)/10+'%'}}/></div><small>{next} points avant le prochain palier. Les récompenses seront activées avec le programme de bons d’achat.</small></div></section>
+}
+
+function BusinessPortal({ supabase, user }) {
+  const [form,setForm]=useState({company_name:'',contact_name:'',work_email:user?.email||'',phone:'',city:'',expected_monthly_bookings:'',details:''})
+  const [message,setMessage]=useState('')
+  const [busy,setBusy]=useState(false)
+  if(!user)return <section className="lh-feature-section"><div className="lh-section-heading"><small>LOCAHOME BUSINESS</small><h2>Solutions pour les entreprises</h2><p>Centralisez les séjours de vos collaborateurs et demandez un accompagnement dédié.</p></div><p>Connectez-vous pour envoyer une demande professionnelle.</p></section>
+  async function submit(e){e.preventDefault();setBusy(true);setMessage('');const {error}=await supabase.from('business_inquiries').insert({user_id:user.id,...form,expected_monthly_bookings:form.expected_monthly_bookings?Number(form.expected_monthly_bookings):null});setBusy(false);setMessage(error?error.message:'Votre demande professionnelle a été envoyée. Notre équipe pourra vous recontacter.');if(!error)setForm(p=>({...p,details:''}))}
+  return <section className="lh-feature-section"><div className="lh-section-heading"><small>LOCAHOME BUSINESS</small><h2>Des séjours simplifiés pour vos équipes</h2><p>Une demande dédiée pour les entreprises, déplacements et hébergements récurrents.</p></div><form className="lh-business-form" onSubmit={submit}><div className="profile-grid"><label>Entreprise<input required value={form.company_name} onChange={e=>setForm(p=>({...p,company_name:e.target.value}))}/></label><label>Nom du contact<input required value={form.contact_name} onChange={e=>setForm(p=>({...p,contact_name:e.target.value}))}/></label><label>E-mail professionnel<input type="email" required value={form.work_email} onChange={e=>setForm(p=>({...p,work_email:e.target.value}))}/></label><label>Téléphone<input value={form.phone} onChange={e=>setForm(p=>({...p,phone:e.target.value}))}/></label><label>Ville<input value={form.city} onChange={e=>setForm(p=>({...p,city:e.target.value}))}/></label><label>Réservations mensuelles estimées<input type="number" min="1" max="10000" value={form.expected_monthly_bookings} onChange={e=>setForm(p=>({...p,expected_monthly_bookings:e.target.value}))}/></label></div><label>Votre besoin<textarea rows="3" value={form.details} onChange={e=>setForm(p=>({...p,details:e.target.value}))}/></label><button className="primary" disabled={busy}>{busy?'Envoi…':'Envoyer la demande'}</button>{message&&<p className="lh-muted">{message}</p>}</form></section>
+}
+
+function FraudReport({ supabase, user, listing }) {
+ const [reason,setReason]=useState('suspected_scam'),[details,setDetails]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false)
+ if(!listing)return null
+ async function send(e){e.preventDefault();if(!user){setMessage('Connectez-vous pour signaler cette annonce.');return}setBusy(true);const {error}=await supabase.from('listing_reports').insert({listing_id:listing.id,reporter_id:user.id,reason,details:details.trim()||null,status:'open'});setBusy(false);setMessage(error?error.message:'Signalement envoyé à notre équipe de modération.');if(!error)setDetails('')}
+ return <form className="lh-fraud-form" onSubmit={send}><h3>Signaler une annonce suspecte</h3><select value={reason} onChange={e=>setReason(e.target.value)}><option value="suspected_scam">Suspicion d’arnaque</option><option value="fake_listing">Fausse annonce</option><option value="incorrect_information">Informations incorrectes</option><option value="inappropriate_content">Contenu inapproprié</option><option value="other">Autre</option></select><textarea rows="2" maxLength="1500" placeholder="Décrivez le problème (facultatif)" value={details} onChange={e=>setDetails(e.target.value)}/><button className="outline" disabled={busy}>{busy?'Envoi…':'Envoyer un signalement'}</button>{message&&<small>{message}</small>}</form>
+}
+
+export default function GlobalFeatures({supabase,user,listings=[],selectedListing,onSelectListing,onChooseCity}) {
+ const [offers,setOffers]=useState([])
+ useEffect(()=>{let active=true;supabase.from('seasonal_offers').select('id,title,discount_percent,starts_on,ends_on,listing_id').eq('active',true).lte('starts_on',new Date().toISOString().slice(0,10)).gte('ends_on',new Date().toISOString().slice(0,10)).then(({data})=>{if(active)setOffers(data||[])});return()=>{active=false}},[listings.length])
+ const offerRows=offers.map(o=>({...o,listing:listings.find(l=>l.id===o.listing_id)})).filter(o=>o.listing)
+ return <div className="lh-growth-hub">
+  <CityExplorer listings={listings} onChoose={onChooseCity}/>
+  <PriceMap listings={listings} onSelect={onSelectListing}/>
+  {offerRows.length>0&&<section className="lh-feature-section"><div className="lh-section-heading"><small>OFFRES LIMITÉES</small><h2>Offres saisonnières</h2></div><div className="lh-offer-cards">{offerRows.map(o=><button key={o.id} onClick={()=>onSelectListing(o.listing)}><b>-{o.discount_percent}%</b><strong>{o.title}</strong><span>{o.listing.title} · {o.listing.city}</span></button>)}</div></section>}
+  {user&&<><HostGrowthDashboard supabase={supabase} user={user} listings={listings}/><LoyaltyPanel supabase={supabase} user={user}/></>}
+  <BusinessPortal supabase={supabase} user={user}/>
+  {selectedListing&&<FraudReport supabase={supabase} user={user} listing={selectedListing}/>}
+  <section className="lh-feature-section"><div className="lh-section-heading"><small>PRIX TRANSPARENTS</small><h2>Suivez les baisses de prix</h2><p>Enregistrez une alerte depuis chaque logement pour suivre votre budget.</p></div><div className="lh-alert-list">{listings.filter(x=>x.status==='published').slice(0,6).map(x=><article key={x.id}><b>{x.title}</b><span>{money(nightPrice(x),x.currency)}{priceUnit(x)}</span><PriceAlert supabase={supabase} user={user} listing={x}/></article>)}</div></section>
+ </div>
+}
