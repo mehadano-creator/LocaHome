@@ -271,3 +271,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .dark-mode .language-picker{background:#17232b;border-color:#354850;color:#edf4f2}
 .dark-mode .language-picker option{background:#17232b;color:#edf4f2}
 @media(max-width:680px){.language-picker{display:inline-flex;flex:0 0 auto;min-height:36px;padding:5px 9px;font-size:11px}.language-globe{font-size:15px}.language-picker select{max-width:92px;font-size:11px}}
+
+/* Footer social media links */
+.footer-links{display:flex;gap:20px;align-items:center;font-size:10px;color:#ddd8e6}.social-links{display:flex;gap:8px;align-items:center;margin-left:18px}.social-links a{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;padding:0 10px;border:1px solid #ffffff35;border-radius:999px;color:#fff;font-size:10px;font-weight:800;transition:background .2s,border-color .2s}.social-links a:hover{background:#31c6a0;border-color:#31c6a0;color:#101d2c}@media(max-width:680px){.footer-links{width:100%;margin:0;flex-wrap:wrap;gap:14px}.social-links{width:100%;margin:4px 0 0;gap:9px}}
