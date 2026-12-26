@@ -99,7 +99,7 @@ function BusinessInbox({supabase}) {
 
 export default function GlobalFeatures({supabase,user,hostStatus,isAdmin,listings=[],selectedListing,onSelectListing,onChooseCity}) {
  const [offers,setOffers]=useState([])
- useEffect(()=>{let active=true;supabase.from('seasonal_offers').select('id,title,discount_percent,starts_on,ends_on,listing_id').eq('active',true).lte('starts_on',new Date().toISOString().slice(0,10)).gte('ends_on',new Date().toISOString().slice(0,10)).then(({data})=>{if(active)setOffers(data||[])});return()=>{active=false}},[listings.length])
+ useEffect(()=>{let active=true;if(!supabase){setOffers([]);return()=>{active=false}}supabase.from('seasonal_offers').select('id,title,discount_percent,starts_on,ends_on,listing_id').eq('active',true).lte('starts_on',new Date().toISOString().slice(0,10)).gte('ends_on',new Date().toISOString().slice(0,10)).then(({data})=>{if(active)setOffers(data||[])});return()=>{active=false}},[listings.length])
  const offerRows=offers.map(o=>({...o,listing:listings.find(l=>l.id===o.listing_id)})).filter(o=>o.listing)
  return <div className="lh-growth-hub">
   <CityExplorer listings={listings} onChoose={onChooseCity}/>
