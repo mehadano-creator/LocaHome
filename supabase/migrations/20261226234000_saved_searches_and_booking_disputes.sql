@@ -38,6 +38,7 @@ with check (opened_by = (select auth.uid()) and exists (
   select 1 from public.bookings b where b.id = booking_id
   and (b.guest_id = (select auth.uid()) or b.host_id = (select auth.uid()))
   and b.status in ('accepted','completed')
+  and against_user_id = case when b.guest_id = (select auth.uid()) then b.host_id else b.guest_id end
 ));
 drop policy if exists "Admins manage booking disputes" on public.booking_disputes;
 create policy "Admins manage booking disputes" on public.booking_disputes for all to authenticated
