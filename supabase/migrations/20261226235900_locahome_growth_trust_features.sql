@@ -24,7 +24,6 @@ create table if not exists public.seasonal_offers (
 alter table public.seasonal_offers enable row level security;
 revoke all on public.seasonal_offers from anon,authenticated;
 grant select,insert,update,delete on public.seasonal_offers to authenticated;
-grant select on public.seasonal_offers to anon;
 create policy "Public can view active seasonal offers" on public.seasonal_offers for select to anon,authenticated
  using(active=true and ends_on>=current_date and starts_on<=current_date);
 create policy "Hosts manage offers for own listings" on public.seasonal_offers for all to authenticated
@@ -47,33 +46,7 @@ create policy "Businesses submit own inquiry" on public.business_inquiries for i
  with check((select auth.uid())=user_id);
 create policy "Businesses view own inquiries" on public.business_inquiries for select to authenticated
  using((select auth.uid())=user_id);
-create policy "Admins manage business inquiries" on public.business_inquiries for all to authenticated
- using((select private.is_admin())) with check((select private.is_admin()));
 
 create index if not exists price_alerts_user_active_idx on public.price_alerts(user_id,active);
 create index if not exists seasonal_offers_listing_dates_idx on public.seasonal_offers(listing_id,starts_on,ends_on) where active=true;
 create index if not exists business_inquiries_user_idx on public.business_inquiries(user_id,created_at desc);
-
-create or replace function public.notify_price_alerts_on_listing_change()
-returns trigger language plpgsql security definer set search_path=''
-as $$
-declare v_new_price numeric; v_old_price numeric;
-begin
- v_new_price := case when new.price_per_night is not null then new.price_per_night else new.price_per_month end;
- v_old_price := case when old.price_per_night is not null then old.price_per_night else old.price_per_month end;
- if v_new_price is not null and (v_old_price is null or v_new_price < v_old_price) then
-  insert into public.notifications(user_id,type,title,body,link,metadata)
-  select a.user_id,'price_drop','Baisse de prix : '||new.title,
-   'Le prix est maintenant de '||v_new_price||' '||coalesce(new.currency,'MAD')||'.',
-   '/?listing='||new.id::text,jsonb_build_object('listing_id',new.id,'new_price',v_new_price,'currency',new.currency)
-  from public.price_alerts a
-  where a.listing_id=new.id and a.active=true and a.currency=coalesce(new.currency,'MAD') and v_new_price<=a.target_price;
-  update public.price_alerts set active=false,updated_at=now()
-  where listing_id=new.id and active=true and currency=coalesce(new.currency,'MAD') and v_new_price<=target_price;
- end if;
- return new;
-end $$;
-revoke all on function public.notify_price_alerts_on_listing_change() from public,anon,authenticated;
-drop trigger if exists listings_notify_price_alerts on public.listings;
-create trigger listings_notify_price_alerts after update of price_per_night,price_per_month,currency on public.listings
- for each row execute function public.notify_price_alerts_on_listing_change();
