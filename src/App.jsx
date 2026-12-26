@@ -1,0 +1,39 @@
+import { useEffect, useState } from 'react'
+import { supabase } from './lib/supabase'
+
+const categories = [['⌂','Appartements'],['⌂','Maisons'],['⌂','Villas'],['▤','Studios'],['♧','Étudiants'],['☼','Vacances'],['▥','Bureaux'],['▦','Hôtels & riads']]
+const photo = 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1800&q=85'
+
+function Brand(){return <a className="brand" href="#home"><span className="mark">LH</span><span>Loca<b>Home</b><small>VOTRE ESPACE. VOTRE CONTRÔLE.</small></span></a>}
+
+export default function App(){
+ const [listings,setListings]=useState([]),[loading,setLoading]=useState(true),[category,setCategory]=useState('Tous')
+ const [destination,setDestination]=useState(''),[user,setUser]=useState(null),[modal,setModal]=useState(false),[mode,setMode]=useState('login')
+ const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[message,setMessage]=useState('')
+ useEffect(()=>{
+  if(!supabase){setLoading(false);return}
+  let live=true
+  supabase.auth.getUser().then(({data})=>{if(live)setUser(data.user||null)})
+  const {data:auth}=supabase.auth.onAuthStateChange((_e,s)=>setUser(s?.user||null))
+  supabase.from('listings').select('id,title,country,city,listing_type,price_per_night,price_per_month,currency,stars').eq('status','published').order('created_at',{ascending:false}).limit(8).then(({data,error})=>{if(live&&!error)setListings(data||[]);if(live)setLoading(false)})
+  return()=>{live=false;auth.subscription.unsubscribe()}
+ },[])
+ const shown=listings.filter(x=>(!destination||[x.title,x.city,x.country].filter(Boolean).join(' ').toLowerCase().includes(destination.toLowerCase()))&&(category==='Tous'||({Appartements:['apartment'],Maisons:['house'],Villas:['villa'],Studios:['studio'],Étudiants:['student_housing'],Vacances:['holiday_rental'],Bureaux:['office'],'Hôtels & riads':['hotel','riad']}[category]||[]).includes(x.listing_type)))
+ async function submit(e){e.preventDefault();setMessage('');if(!supabase){setMessage('La configuration Supabase doit être ajoutée avant la connexion.');return}const r=mode==='signup'?await supabase.auth.signUp({email,password}):await supabase.auth.signInWithPassword({email,password});setMessage(r.error?.message||(mode==='signup'?'Consultez votre e-mail pour confirmer votre compte.':'Connexion réussie.'))}
+ return <div id="home">
+  <header className="header"><div className="nav"><Brand/><nav><a className="active" href="#home">Accueil</a><a href="#stays">Hébergements</a><a href="#types">Catégories</a><a href="#footer">À propos</a></nav><div className="actions"><span className="lang">◎ FR</span>{user?<button className="outline" onClick={()=>supabase.auth.signOut()}>Déconnexion</button>:<><button className="outline" onClick={()=>{setMode('login');setModal(true)}}>Se connecter</button><button className="primary" onClick={()=>{setMode('signup');setModal(true)}}>Créer un compte</button></>}</div></div></header>
+  <main>
+   <section className="hero" style={{'--hero':'url('+photo+')'}}><div className="hero-content"><span className="eyebrow">✦ BIENVENUE SUR LOCAHOME</span><h1>Contrôlez<br/>votre <em>séjour.</em></h1><p>Trouvez le logement idéal, partout dans le monde.<br/>Des séjours simples, flexibles et en toute confiance.</p><div className="trust"><span>✓ Réservation sécurisée</span><span>✦ Des logements vérifiés</span><span>◷ Assistance dédiée</span></div></div>
+    <div className="search"><label><small>DESTINATION</small><input value={destination} onChange={e=>setDestination(e.target.value)} placeholder="Ville, pays ou logement"/></label><label><small>ARRIVÉE</small><input type="date"/></label><label><small>DÉPART</small><input type="date"/></label><label><small>VOYAGEURS</small><select><option>2 voyageurs</option><option>1 voyageur</option><option>3 voyageurs</option><option>4 voyageurs</option><option>5+ voyageurs</option></select></label><button onClick={()=>document.getElementById('stays').scrollIntoView({behavior:'smooth'})}>⌕ Rechercher</button></div>
+   </section>
+   <section className="categories" id="types"><div className="cat-title"><small>EXPLORER</small><h2>Un séjour pour chaque envie</h2></div><div className="cat-list"><button className={category==='Tous'?'chosen':''} onClick={()=>setCategory('Tous')}>✧ Tous</button>{categories.map(([ic,n])=><button key={n} className={category===n?'chosen':''} onClick={()=>setCategory(n)}><i>{ic}</i>{n}</button>)}</div></section>
+   <section className="stays" id="stays"><div className="section-title"><div><small>SÉLECTION LOCAHOME</small><h2>Des lieux qui vous ressemblent.</h2><p>Découvrez des logements pour votre prochain séjour.</p></div><button onClick={()=>{setCategory('Tous');setDestination('')}}>Voir toutes les annonces ↗</button></div>
+   {loading?<div className="empty">Chargement des logements…</div>:shown.length?<div className="cards">{shown.map(x=><article className="card" key={x.id}><div className="cover"><img src={photo} alt="Logement"/><span>À louer</span><button onClick={()=>{setModal(true);setMode('login')}}>♡</button></div><div className="card-info"><small>{(x.listing_type||'logement').replace('_',' ')} <b>★ {x.stars||'Nouveau'}</b></small><h3>{x.title}</h3><p>{[x.city,x.country].filter(Boolean).join(', ')}</p><strong>{x.price_per_night??x.price_per_month??'Prix sur demande'} {x.currency||'MAD'} <small>/ {x.price_per_night?'nuit':'mois'}</small></strong></div></article>)}</div>:<div className="empty"><span>⌂</span><h3>{listings.length?'Aucun logement trouvé':'Les premières annonces arrivent bientôt'}</h3><p>{listings.length?'Essayez une autre destination ou catégorie.':'Les logements publiés par nos hôtes apparaîtront ici.'}</p><button onClick={()=>{setCategory('Tous');setDestination('')}}>Réinitialiser la recherche</button></div>}
+   </section>
+   <section className="benefits"><div><i>⌖</i><b>Partout dans le monde</b><small>Des destinations en expansion</small></div><div><i>✓</i><b>Une réservation sereine</b><small>Vos échanges protégés</small></div><div><i>♡</i><b>À votre rythme</b><small>Des séjours adaptés à vos besoins</small></div><div><i>✧</i><b>Une équipe à l’écoute</b><small>Un accompagnement dédié</small></div></section>
+   <section className="host"><div><small>VOUS AVEZ UN LOGEMENT ?</small><h2>Faites découvrir votre espace au monde.</h2><p>Rejoignez les hôtes LocaHome et présentez votre logement.</p></div><button onClick={()=>{setMode('signup');setModal(true)}}>Devenir hôte ↗</button></section>
+  </main>
+  <footer id="footer"><div className="foot"><Brand/><p>Votre espace. Votre contrôle.<br/>Des séjours qui commencent bien.</p><div><a href="#home">Accueil</a><a href="#stays">Hébergements</a><a href="#types">Catégories</a><a href="mailto:locahome.app@gmail.com">Contact</a></div></div><hr/><small>© 2026 LocaHome. Tous droits réservés.</small></footer>
+  {modal&&<div className="backdrop" onClick={e=>{if(e.target===e.currentTarget)setModal(false)}}><section className="dialog"><button className="close" onClick={()=>setModal(false)}>×</button><Brand/><small>VOTRE ESPACE LOCAHOME</small><h2>{mode==='signup'?'Créer votre compte':'Bon retour parmi nous'}</h2><p>Connectez-vous pour retrouver vos réservations et vos favoris.</p><form onSubmit={submit}><label>Adresse e-mail<input type="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Mot de passe<input type="password" minLength="8" required value={password} onChange={e=>setPassword(e.target.value)}/></label><button className="primary wide">{mode==='signup'?'Créer mon compte':'Se connecter'}</button></form>{message&&<div className="message">{message}</div>}<p className="switch">{mode==='signup'?'Vous avez déjà un compte ?':'Pas encore de compte ?'} <button onClick={()=>{setMode(mode==='signup'?'login':'signup');setMessage('')}}>{mode==='signup'?'Se connecter':'Créer un compte'}</button></p></section></div>}
+ </div>
+}
