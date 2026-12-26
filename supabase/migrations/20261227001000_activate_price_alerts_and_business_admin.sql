@@ -8,20 +8,11 @@ create policy "Admins manage business inquiries" on public.business_inquiries fo
 create or replace function public.notify_price_alerts_on_listing_change()
 returns trigger language plpgsql security definer set search_path=''
 as $$
-declare v_new_price numeric; v_old_price numeric; v_same_unit boolean;
+declare v_new_price numeric; v_old_price numeric;
 begin
- if new.price_per_night is not distinct from old.price_per_night then
-  v_same_unit := true;
-  v_new_price := new.price_per_month;
-  v_old_price := old.price_per_month;
- elsif new.price_per_month is not distinct from old.price_per_month then
-  v_same_unit := true;
-  v_new_price := new.price_per_night;
-  v_old_price := old.price_per_night;
- else
-  v_same_unit := false;
- end if;
- if v_same_unit and v_new_price is not null and (v_old_price is null or v_new_price < v_old_price) then
+ v_new_price := case when new.price_per_night is not null then new.price_per_night else new.price_per_month end;
+ v_old_price := case when old.price_per_night is not null then old.price_per_night else old.price_per_month end;
+ if v_new_price is not null and (v_old_price is null or v_new_price < v_old_price) then
   insert into public.notifications(user_id,type,title,body,link,metadata)
   select a.user_id,'price_drop','Baisse de prix : '||new.title,
    'Le prix est maintenant de '||v_new_price||' '||coalesce(new.currency,'MAD')||'.',
