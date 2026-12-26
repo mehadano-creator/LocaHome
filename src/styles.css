@@ -319,3 +319,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .booking-qr p,.booking-qr small{max-width:260px;text-align:center;font-size:12px;color:#555}
 .qr-gate{max-width:460px}
 .qr-gate .message{overflow-wrap:anywhere}
+
+
+/* Rich rental listing form and detail specifications */
+.listing-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0 20px}.listing-choice-grid label,.listing-choice-grid span{display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid var(--border,#ddd);border-radius:12px;background:var(--surface,#fff);font-size:14px}.listing-choice-grid input[type=checkbox]{width:17px;height:17px;min-width:17px;accent-color:#31c6a0}.listing-facts{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0}.listing-facts span{padding:8px 11px;border-radius:10px;background:rgba(49,198,160,.1);font-size:13px}.listing-extra{margin:16px 0;padding:14px;border:1px solid var(--border,#ddd);border-radius:14px}.listing-extra h3{margin:0 0 10px}@media(max-width:560px){.listing-choice-grid{grid-template-columns:1fr}}
