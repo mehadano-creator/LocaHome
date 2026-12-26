@@ -286,3 +286,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .compare-table>div:first-child{background:var(--surface-muted,#f7f7f7)}
 .virtual-tour-link{display:block;text-align:center;text-decoration:none;margin:12px 0;padding:12px}
 @media(max-width:600px){.compare-floating{bottom:12px;gap:7px;padding:8px}.compare-floating span{font-size:11px}.compare-floating button{font-size:12px;padding:8px}}
+
+
+/* Co-host, rental agreement and stay handover */
+.cohost-tools,.handover-tools{display:grid;gap:9px;margin-top:12px;padding:12px;border:1px solid var(--line,#ddd);border-radius:12px;background:var(--surface-muted,#f8f8f8)}
+.cohost-tools label{display:grid;gap:6px;font-size:13px;font-weight:600}.cohost-tools input{width:100%;min-width:0;padding:11px;border:1px solid var(--line,#ddd);border-radius:9px;background:var(--surface,#fff);color:inherit}
+.handover-tools p{margin:0}.handover-tools button,.cohost-tools button{width:100%}
