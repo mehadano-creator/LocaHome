@@ -9,7 +9,8 @@ function SuperhostBadge({ average, reviews, completed }) {
   return <span className={earned ? 'lh-superhost earned' : 'lh-superhost'}>{earned ? '✦ Superhost LocaHome' : 'Hôte en progression'}</span>
 }
 
-function CityExplorer({ listings, onChoose }) {
+function CityExplorer({ listings, onChoose, onSelectListing }) {
+  const [activeCity,setActiveCity]=useState('')
   const cities = useMemo(() => {
     const grouped = new Map()
     listings.filter(x => x.status === 'published' && x.city).forEach(x => {
@@ -22,7 +23,7 @@ function CityExplorer({ listings, onChoose }) {
     return [...grouped.values()].sort((a,b)=>b.count-a.count).slice(0,8)
   }, [listings])
   if (!cities.length) return null
-  return <section className="lh-feature-section"><div className="lh-section-heading"><small>EXPLOREZ LE MAROC</small><h2>Destinations populaires</h2><p>Découvrez les logements disponibles par ville.</p></div><div className="lh-city-grid">{cities.map(city=><button key={city.city} className="lh-city-card" onClick={()=>onChoose(city.city)} style={{backgroundImage:city.image?'linear-gradient(0deg,rgba(9,20,32,.78),rgba(9,20,32,.05)),url('+city.image+')':undefined}}><b>{city.city}</b><span>{city.count} logement(s) · {city.min<Infinity?'Dès '+money(city.min):'Prix sur demande'}</span></button>)}</div></section>
+  return <section className="lh-feature-section"><div className="lh-section-heading"><small>EXPLOREZ LE MAROC</small><h2>Destinations populaires</h2><p>Découvrez les logements disponibles par ville.</p></div><div className="lh-city-grid">{cities.map(city=><button key={city.city} className="lh-city-card" onClick={()=>{setActiveCity(city.city);onChoose(city.city)}} style={{backgroundImage:city.image?'linear-gradient(0deg,rgba(9,20,32,.78),rgba(9,20,32,.05)),url('+city.image+')':undefined}}><b>{city.city}</b><span>{city.count} logement(s) · {city.min<Infinity?'Dès '+money(city.min):'Prix sur demande'}</span></button>)}</div>{activeCity&&<div className="lh-city-landing"><div><small>GUIDE DE DESTINATION</small><h3>{activeCity}</h3><p>{listings.filter(x=>x.status==='published'&&x.city?.toLowerCase()===activeCity.toLowerCase()).length} logements disponibles à explorer dans cette destination.</p></div><div className="lh-city-stays">{listings.filter(x=>x.status==='published'&&x.city?.toLowerCase()===activeCity.toLowerCase()).slice(0,4).map(x=><button key={x.id} onClick={()=>onSelectListing(x)}><b>{x.title}</b><span>{money(nightPrice(x),x.currency)}{priceUnit(x)}</span></button>)}</div><button className="outline" onClick={()=>setActiveCity('')}>Fermer le guide</button></div>}</section>
 }
 
 function PriceMap({ listings, onSelect }) {
@@ -102,7 +103,7 @@ export default function GlobalFeatures({supabase,user,hostStatus,isAdmin,listing
  useEffect(()=>{let active=true;if(!supabase){setOffers([]);return()=>{active=false}}supabase.from('seasonal_offers').select('id,title,discount_percent,starts_on,ends_on,listing_id').eq('active',true).lte('starts_on',new Date().toISOString().slice(0,10)).gte('ends_on',new Date().toISOString().slice(0,10)).then(({data})=>{if(active)setOffers(data||[])});return()=>{active=false}},[listings.length])
  const offerRows=offers.map(o=>({...o,listing:listings.find(l=>l.id===o.listing_id)})).filter(o=>o.listing)
  return <div className="lh-growth-hub">
-  <CityExplorer listings={listings} onChoose={onChooseCity}/>
+  <CityExplorer listings={listings} onChoose={onChooseCity} onSelectListing={onSelectListing}/>
   <PriceMap listings={listings} onSelect={onSelectListing}/>
   {offerRows.length>0&&<section className="lh-feature-section"><div className="lh-section-heading"><small>OFFRES LIMITÉES</small><h2>Offres saisonnières</h2></div><div className="lh-offer-cards">{offerRows.map(o=><button key={o.id} onClick={()=>onSelectListing(o.listing)}><b>-{o.discount_percent}%</b><strong>{o.title}</strong><span>{o.listing.title} · {o.listing.city}</span></button>)}</div></section>}
   {user&&<>{hostStatus==='approved'&&<HostGrowthDashboard supabase={supabase} user={user} listings={listings}/>}<LoyaltyPanel supabase={supabase} user={user}/></>}
