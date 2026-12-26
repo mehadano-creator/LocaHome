@@ -463,3 +463,8 @@ footer{background:#0d1a25}
 .listing-host-info .listing-host-status{color:#16845b;font-weight:600}
 .listing-host-card>button{white-space:nowrap}
 @media(max-width:520px){.listing-host-card{gap:10px;padding:12px}.listing-host-avatar{width:48px;height:48px;flex-basis:48px}.listing-host-card>button{font-size:12px;padding:9px}}
+
+/* Keyboard focus for listing cards with independent nested controls */
+.card[tabindex="0"]:focus-visible{outline:3px solid #31c6a0;outline-offset:4px;box-shadow:0 0 0 6px rgba(49,198,160,.12)}
+.card[tabindex="0"] .cover button:focus-visible,.card[tabindex="0"] .compare-add:focus-visible{outline:3px solid #101d2c;outline-offset:3px}
+.dark-mode .card[tabindex="0"] .cover button:focus-visible,.dark-mode .card[tabindex="0"] .compare-add:focus-visible{outline-color:#9cf1d5}
