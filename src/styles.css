@@ -274,3 +274,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 
 /* Footer social media links */
 .footer-links{display:flex;gap:20px;align-items:center;font-size:10px;color:#ddd8e6}.social-links{display:flex;gap:8px;align-items:center;margin-left:18px}.social-links a{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;padding:0 10px;border:1px solid #ffffff35;border-radius:999px;color:#fff;font-size:10px;font-weight:800;transition:background .2s,border-color .2s}.social-links a:hover{background:#31c6a0;border-color:#31c6a0;color:#101d2c}@media(max-width:680px){.footer-links{width:100%;margin:0;flex-wrap:wrap;gap:14px}.social-links{width:100%;margin:4px 0 0;gap:9px}}
+
+
+/* Property comparison and virtual tour actions */
+.compare-add{margin-top:10px;width:100%;font-size:13px;padding:9px 12px}
+.compare-floating{position:fixed;z-index:80;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface,#fff);border:1px solid var(--line,#ddd);border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.16);max-width:calc(100vw - 24px)}
+.compare-floating span{font-size:13px;white-space:nowrap}
+.compare-table{display:grid;gap:0;overflow-x:auto;margin:18px 0}
+.compare-table>div{display:grid;grid-template-columns:130px repeat(3,minmax(130px,1fr));border-bottom:1px solid var(--line,#ddd);min-width:520px}
+.compare-table>div>*{padding:12px 10px;font-size:13px;border-right:1px solid var(--line,#ddd);overflow-wrap:anywhere}
+.compare-table>div:first-child{background:var(--surface-muted,#f7f7f7)}
+.virtual-tour-link{display:block;text-align:center;text-decoration:none;margin:12px 0;padding:12px}
+@media(max-width:600px){.compare-floating{bottom:12px;gap:7px;padding:8px}.compare-floating span{font-size:11px}.compare-floating button{font-size:12px;padding:8px}}
