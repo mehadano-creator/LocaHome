@@ -156,3 +156,31 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   .brand small{font-size:6px;letter-spacing:.8px}
   .mark{flex-basis:36px;width:36px;height:36px;padding:4px;border-radius:11px}
 }
+
+/* Clear, consistent desktop sign-out action */
+.actions .logout-btn{
+  color:#9f3b42;
+  border:1px solid #e8c7ca;
+  background:#fff7f7;
+  font-weight:700;
+  white-space:nowrap;
+}
+.actions .logout-btn:hover{
+  color:#fff;
+  border-color:#b94b54;
+  background:#b94b54;
+  box-shadow:0 5px 16px #b94b5428;
+}
+.dark-mode .actions .logout-btn{
+  color:#ffb8bd;
+  border-color:#704047;
+  background:#2b1d22;
+}
+.dark-mode .actions .logout-btn:hover{
+  color:#fff;
+  border-color:#a94d57;
+  background:#a94d57;
+}
+@media(max-width:680px){
+  .actions .logout-btn{font-size:11px}
+}
