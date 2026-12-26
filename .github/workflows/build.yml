@@ -4,6 +4,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -16,4 +17,4 @@ jobs:
       - run: npm run build
         env:
           VITE_SUPABASE_URL: https://jiedaiymjjyumjxwldao.supabase.co
-          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_4i0t2PmZldsM-9grZW8_MQ_1ycQJIZU
