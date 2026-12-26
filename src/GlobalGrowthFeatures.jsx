@@ -107,7 +107,7 @@ export default function GlobalFeatures({supabase,user,hostStatus,isAdmin,listing
   {offerRows.length>0&&<section className="lh-feature-section"><div className="lh-section-heading"><small>OFFRES LIMITÉES</small><h2>Offres saisonnières</h2></div><div className="lh-offer-cards">{offerRows.map(o=><button key={o.id} onClick={()=>onSelectListing(o.listing)}><b>-{o.discount_percent}%</b><strong>{o.title}</strong><span>{o.listing.title} · {o.listing.city}</span></button>)}</div></section>}
   {user&&<>{hostStatus==='approved'&&<HostGrowthDashboard supabase={supabase} user={user} listings={listings}/>}<LoyaltyPanel supabase={supabase} user={user}/></>}
   <BusinessPortal supabase={supabase} user={user}/>
-  {isAdmin&&<BusinessInbox supabase={supabase}/ >}
+  {isAdmin&&<BusinessInbox supabase={supabase}/>}
   {selectedListing&&<FraudReport supabase={supabase} user={user} listing={selectedListing}/>}
   <section className="lh-feature-section"><div className="lh-section-heading"><small>PRIX TRANSPARENTS</small><h2>Suivez les baisses de prix</h2><p>Enregistrez une alerte depuis chaque logement pour suivre votre budget.</p></div><div className="lh-alert-list">{listings.filter(x=>x.status==='published').slice(0,6).map(x=><article key={x.id}><b>{x.title}</b><span>{money(nightPrice(x),x.currency)}{priceUnit(x)}</span><PriceAlert supabase={supabase} user={user} listing={x}/></article>)}</div></section>
  </div>
