@@ -105,7 +105,7 @@ export default function GlobalFeatures({supabase,user,hostStatus,isAdmin,listing
  return <div className="lh-growth-hub">
   <CityExplorer listings={listings} onChoose={onChooseCity} onSelectListing={onSelectListing}/>
   <PriceMap listings={listings} onSelect={onSelectListing}/>
-  {offerRows.length>0&&<section className="lh-feature-section"><div className="lh-section-heading"><small>OFFRES LIMITÉES</small><h2>Offres saisonnières</h2></div><div className="lh-offer-cards">{offerRows.map(o=><button key={o.id} onClick={()=>onSelectListing(o.listing)}><b>-{o.discount_percent}%</b><strong>{o.title}</strong><span>{o.listing.title} · {o.listing.city}</span></button>)}</div></section>}
+  {offerRows.length>0&&<section className="lh-feature-section"><div className="lh-section-heading"><small>OFFRES LIMITÉES</small><h2>Offres saisonnières</h2></div><div className="lh-offer-cards">{offerRows.map(o=><button key={o.id} onClick={()=>onSelectListing({...o.listing,seasonal_discount:Number(o.discount_percent),seasonal_offer_title:o.title,seasonal_offer_starts_on:o.starts_on,seasonal_offer_ends_on:o.ends_on})}><b>-{o.discount_percent}%</b><strong>{o.title}</strong><span>{o.listing.title} · {o.listing.city}</span><strong>{money(nightPrice(o.listing)*(1-Number(o.discount_percent)/100),o.listing.currency)}{priceUnit(o.listing)}</strong></button>)}</div></section>}
   {user&&<>{hostStatus==='approved'&&<HostGrowthDashboard supabase={supabase} user={user} listings={listings}/>}<LoyaltyPanel supabase={supabase} user={user}/></>}
   <BusinessPortal supabase={supabase} user={user}/>
   {isAdmin&&<BusinessInbox supabase={supabase}/>}
