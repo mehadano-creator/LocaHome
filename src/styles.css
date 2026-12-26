@@ -309,3 +309,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .dispute-form label{display:grid;gap:6px;font-size:13px;font-weight:700}
 .dispute-form input,.dispute-form select,.dispute-form textarea{width:100%;padding:12px;border:1px solid var(--line,#ddd);border-radius:10px;background:transparent;color:inherit;font:inherit}
 @media(max-width:640px){.platform-tool{margin:16px 12px;padding:16px}.platform-tool-head{align-items:flex-start}.saved-search-list article,.dispute-bookings article{align-items:flex-start;flex-direction:column;width:100%}.saved-search-list article button,.dispute-bookings article button{width:100%}}
+
+.host-trust-card,.price-breakdown{display:grid;gap:6px;padding:14px 16px;margin:14px 0;border:1px solid var(--line,#ddd);border-radius:14px;background:var(--surface-soft,#f7f7f7)}
+.host-trust-card span,.price-breakdown span,.price-breakdown small{font-size:13px;color:var(--muted,#717171)}
+.price-breakdown b{font-size:20px;color:var(--text,#111)}
