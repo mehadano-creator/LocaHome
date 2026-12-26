@@ -292,3 +292,5 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .cohost-tools,.handover-tools{display:grid;gap:9px;margin-top:12px;padding:12px;border:1px solid var(--line,#ddd);border-radius:12px;background:var(--surface-muted,#f8f8f8)}
 .cohost-tools label{display:grid;gap:6px;font-size:13px;font-weight:600}.cohost-tools input{width:100%;min-width:0;padding:11px;border:1px solid var(--line,#ddd);border-radius:9px;background:var(--surface,#fff);color:inherit}
 .handover-tools p{margin:0}.handover-tools button,.cohost-tools button{width:100%}
+
+.cohost-invites{display:grid;gap:8px;padding:14px;margin:12px 0;border:1px solid var(--line,#ddd);border-radius:12px;background:var(--surface-muted,#f8f8f8)}.cohost-invites p{margin:0;font-size:13px}
