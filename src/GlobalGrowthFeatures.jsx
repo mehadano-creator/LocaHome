@@ -90,7 +90,14 @@ function FraudReport({ supabase, user, listing }) {
  return <form className="lh-fraud-form" onSubmit={send}><h3>Signaler une annonce suspecte</h3><select value={reason} onChange={e=>setReason(e.target.value)}><option value="suspected_scam">Suspicion d’arnaque</option><option value="fake_listing">Fausse annonce</option><option value="incorrect_information">Informations incorrectes</option><option value="inappropriate_content">Contenu inapproprié</option><option value="other">Autre</option></select><textarea rows="2" maxLength="1500" placeholder="Décrivez le problème (facultatif)" value={details} onChange={e=>setDetails(e.target.value)}/><button className="outline" disabled={busy}>{busy?'Envoi…':'Envoyer un signalement'}</button>{message&&<small>{message}</small>}</form>
 }
 
-export default function GlobalFeatures({supabase,user,hostStatus,listings=[],selectedListing,onSelectListing,onChooseCity}) {
+function BusinessInbox({supabase}) {
+ const [rows,setRows]=useState([]),[message,setMessage]=useState('')
+ useEffect(()=>{let active=true;supabase.from('business_inquiries').select('id,company_name,contact_name,work_email,phone,city,expected_monthly_bookings,details,status,created_at').order('created_at',{ascending:false}).limit(50).then(({data,error})=>{if(active){setRows(data||[]);if(error)setMessage(error.message)}});return()=>{active=false}},[])
+ async function change(id,status){const {error}=await supabase.from('business_inquiries').update({status}).eq('id',id);if(error){setMessage(error.message);return}setRows(v=>v.map(x=>x.id===id?{...x,status}:x))}
+ return <section className="lh-feature-section"><div className="lh-section-heading"><small>ADMINISTRATION</small><h2>Demandes LocaHome Business</h2><p>Demandes professionnelles reçues.</p></div>{message&&<p className="lh-muted">{message}</p>}{rows.length?rows.map(x=><article className="lh-business-lead" key={x.id}><b>{x.company_name}</b><span>{x.contact_name} · {x.work_email}</span><span>{[x.city,x.phone].filter(Boolean).join(' · ')}</span><span>{x.expected_monthly_bookings||'—'} réservations/mois</span>{x.details&&<p>{x.details}</p>}<select value={x.status} onChange={e=>change(x.id,e.target.value)}><option value="new">Nouvelle</option><option value="contacted">Contactée</option><option value="qualified">Qualifiée</option><option value="closed">Clôturée</option></select></article>):<p>Aucune demande professionnelle pour le moment.</p>}</section>
+}
+
+export default function GlobalFeatures({supabase,user,hostStatus,isAdmin,listings=[],selectedListing,onSelectListing,onChooseCity}) {
  const [offers,setOffers]=useState([])
  useEffect(()=>{let active=true;supabase.from('seasonal_offers').select('id,title,discount_percent,starts_on,ends_on,listing_id').eq('active',true).lte('starts_on',new Date().toISOString().slice(0,10)).gte('ends_on',new Date().toISOString().slice(0,10)).then(({data})=>{if(active)setOffers(data||[])});return()=>{active=false}},[listings.length])
  const offerRows=offers.map(o=>({...o,listing:listings.find(l=>l.id===o.listing_id)})).filter(o=>o.listing)
@@ -100,6 +107,7 @@ export default function GlobalFeatures({supabase,user,hostStatus,listings=[],sel
   {offerRows.length>0&&<section className="lh-feature-section"><div className="lh-section-heading"><small>OFFRES LIMITÉES</small><h2>Offres saisonnières</h2></div><div className="lh-offer-cards">{offerRows.map(o=><button key={o.id} onClick={()=>onSelectListing(o.listing)}><b>-{o.discount_percent}%</b><strong>{o.title}</strong><span>{o.listing.title} · {o.listing.city}</span></button>)}</div></section>}
   {user&&<>{hostStatus==='approved'&&<HostGrowthDashboard supabase={supabase} user={user} listings={listings}/>}<LoyaltyPanel supabase={supabase} user={user}/></>}
   <BusinessPortal supabase={supabase} user={user}/>
+  {isAdmin&&<BusinessInbox supabase={supabase}/ >}
   {selectedListing&&<FraudReport supabase={supabase} user={user} listing={selectedListing}/>}
   <section className="lh-feature-section"><div className="lh-section-heading"><small>PRIX TRANSPARENTS</small><h2>Suivez les baisses de prix</h2><p>Enregistrez une alerte depuis chaque logement pour suivre votre budget.</p></div><div className="lh-alert-list">{listings.filter(x=>x.status==='published').slice(0,6).map(x=><article key={x.id}><b>{x.title}</b><span>{money(nightPrice(x),x.currency)}{priceUnit(x)}</span><PriceAlert supabase={supabase} user={user} listing={x}/></article>)}</div></section>
  </div>
