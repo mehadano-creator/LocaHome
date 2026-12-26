@@ -4,7 +4,7 @@ import { supabase } from './lib/supabase'
 const categories = [['⌂','Appartements'],['⌂','Maisons'],['⌂','Villas'],['▤','Studios'],['♧','Étudiants'],['☼','Vacances'],['▥','Bureaux'],['▦','Hôtels & riads']]
 const photo = 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1800&q=85'
 
-function Brand(){return <a className="brand" href="#home"><span className="mark">LH</span><span>Loca<b>Home</b><small>VOTRE ESPACE. VOTRE CONTRÔLE.</small></span></a>}
+function Brand(){return <a className="brand" href="#home"><svg className="mark" viewBox="0 0 48 48" role="img" aria-label="LocaHome"><path d="M8 23 23 10l15 13v15H10V23" fill="none" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round"/><path d="M18 38V27h11v11" fill="none" stroke="#31c6a0" strokeWidth="3.2" strokeLinecap="round"/><path d="M5 30c4 9 12 13 20 11 7-2 12-7 15-14" fill="none" stroke="#31c6a0" strokeWidth="3.5" strokeLinecap="round"/><path d="M38 27c2-5 1-9-2-12" fill="none" stroke="#31c6a0" strokeWidth="3.5" strokeLinecap="round"/></svg><span><span className="wordmark"><span>Loca</span><b>Home</b></span><small>CONTRÔLEZ VOTRE SÉJOUR</small></span></a>}
 
 export default function App(){
  const [listings,setListings]=useState([]),[loading,setLoading]=useState(true),[category,setCategory]=useState('Tous')
