@@ -13,7 +13,7 @@ export default function App(){
  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[message,setMessage]=useState('')
  const [profile,setProfile]=useState({full_name:'',phone:'',country:'',city:'',birth_year:''}),[profileOpen,setProfileOpen]=useState(false),[profileMessage,setProfileMessage]=useState(''),[profileSaving,setProfileSaving]=useState(false)
  const [hostOpen,setHostOpen]=useState(false),[hostStatus,setHostStatus]=useState('none'),[hostForm,setHostForm]=useState({host_kind:'individual',legal_name:'',business_name:'',phone:'',city:''}),[hostMessage,setHostMessage]=useState(''),[hostSaving,setHostSaving]=useState(false)
- const ,[myBookings,setMyBookings]=useState([]),[bookingsOpen,setBookingsOpen]=useState(false),[bookingsLoading,setBookingsLoading]=useState(false);
+ const [myBookings,setMyBookings]=useState([]),[bookingsOpen,setBookingsOpen]=useState(false),[bookingsLoading,setBookingsLoading]=useState(false);
  const [myListingsOpen,setMyListingsOpen]=useState(false),[myListings,setMyListings]=useState([]),[myListingsLoading,setMyListingsLoading]=useState(false),[myListingsError,setMyListingsError]=useState('')
  const [listingForm,setListingForm]=useState({listing_type:'apartment',title:'',description:'',country:'Maroc',city:'',price_per_night:'',price_per_month:'',currency:'MAD'}),[listingSaving,setListingSaving]=useState(false),[listingPhotos,setListingPhotos]=useState([])
  useEffect(()=>{if(typeof localStorage!=='undefined')localStorage.setItem('locahome-theme',darkMode?'dark':'light')},[darkMode])
