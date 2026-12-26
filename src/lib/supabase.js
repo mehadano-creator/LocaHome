@@ -12,3 +12,15 @@ export const supabase = createClient(url, key, {
     detectSessionInUrl: true,
   },
 })
+
+/*
+ * Anonymous-only client for explicitly public, RLS-filtered data such as
+ * approved host display cards. It never reads or persists the signed-in session.
+ */
+export const publicSupabase = createClient(url, key, {
+  auth: {
+    persistSession: false,
+    autoRefreshToken: false,
+    detectSessionInUrl: false,
+  },
+})
