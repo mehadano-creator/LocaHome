@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { QRCodeSVG } from 'qrcode.react'
 
 export function SavedSearches({ supabase, user, destination, searchDates, searchGuests, category, onApply }) {
   const [rows, setRows] = useState([])
@@ -97,4 +98,45 @@ export function BookingDisputes({ supabase, user, bookings }) {
     </form> : <div className="dispute-bookings">{eligible.map(b => <article key={b.id}><span>{b.listings?.title || 'Logement'} · {b.check_in} → {b.check_out}</span><button className="outline" disabled={rows.some(r => r.booking_id === b.id && ['open','under_review'].includes(r.status))} onClick={() => setSelected(b)}>{rows.some(r => r.booking_id === b.id && ['open','under_review'].includes(r.status)) ? 'Dossier ouvert' : 'Signaler un problème'}</button></article>)}</div>}
     {!eligible.length && <p className="detail-note">Les dossiers peuvent être ouverts après confirmation de la réservation.</p>}
   </section>
+}
+
+export function BookingPass({ booking }) {
+  const [open, setOpen] = useState(false)
+  const url = typeof window !== 'undefined' ? window.location.origin + '/?booking=' + encodeURIComponent(booking.id) : ''
+  return <div className="booking-pass">
+    <button className="outline" onClick={() => setOpen(v => !v)}>{open ? 'Masquer le QR' : 'Afficher mon QR d’arrivée'}</button>
+    {open && <div className="booking-qr">
+      <QRCodeSVG value={url} size={176} level="M" includeMargin/>
+      <b>Pass de réservation LocaHome</b>
+      <small>Référence : {booking.id.slice(0, 8).toUpperCase()}</small>
+      <p>Présentez ce code à l’hôte. La vérification complète nécessite une connexion au compte participant.</p>
+    </div>}
+  </div>
+}
+
+export function BookingQrGate({ supabase, user, onLogin }) {
+  const [bookingId] = useState(() => typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('booking') : null)
+  const [booking, setBooking] = useState(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    if (!bookingId || !user || !supabase) return
+    let active = true
+    setLoading(true)
+    supabase.from('bookings').select('id,guest_id,host_id,check_in,check_out,guests,status,listings(title,city)')
+      .eq('id', bookingId).maybeSingle().then(({data,error}) => {
+        if (!active) return
+        setBooking(data || null)
+        setError(error?.message || (!data ? 'Cette référence est introuvable ou vous n’êtes pas autorisé à la consulter.' : ''))
+        setLoading(false)
+      })
+    return () => { active = false }
+  }, [bookingId, user?.id, supabase])
+  if (!bookingId) return null
+  return <div className="backdrop qr-gate-backdrop"><section className="dialog qr-gate">
+    <small>CONTRÔLE DE RÉSERVATION</small><h2>Pass d’arrivée LocaHome</h2>
+    {!user ? <><p>Connectez-vous avec le compte du voyageur ou de l’hôte pour vérifier cette réservation.</p><button className="primary wide" onClick={onLogin}>Se connecter pour vérifier</button></> :
+      loading ? <p>Vérification sécurisée…</p> : booking ? <><b>{booking.listings?.title || 'Logement LocaHome'}</b><p>{booking.listings?.city || ''} · {booking.check_in} → {booking.check_out}</p><p>{booking.guests} voyageur(s) · {booking.status === 'accepted' ? 'Réservation confirmée' : booking.status}</p><div className="message">Réservation authentifiée pour un participant connecté.</div></> : <div className="message error">{error || 'Réservation non accessible.'}</div>}
+    <button className="outline wide" onClick={() => { if (typeof window !== 'undefined') { const url = new URL(window.location.href); url.searchParams.delete('booking'); window.history.replaceState({}, '', url.pathname + url.search + url.hash) } window.location.reload() }}>Fermer</button>
+  </section></div>
 }
