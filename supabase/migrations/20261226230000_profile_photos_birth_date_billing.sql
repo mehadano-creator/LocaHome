@@ -1,7 +1,32 @@
 alter table public.profiles add column if not exists birth_date date;
 alter table public.profiles add column if not exists cover_url text;
-alter table public.profiles add constraint profiles_birth_date_reasonable check (birth_date is null or (birth_date >= date '1900-01-01' and birth_date <= current_date - interval '18 years')) not valid;
-alter table public.profiles validate constraint profiles_birth_date_reasonable;
+
+-- Keep the CHECK immutable; enforce the age rule in a trigger because CURRENT_DATE
+-- is time-dependent and PostgreSQL does not allow it in CHECK constraints.
+alter table public.profiles drop constraint if exists profiles_birth_date_reasonable;
+alter table public.profiles drop constraint if exists profiles_birth_date_valid;
+alter table public.profiles add constraint profiles_birth_date_valid
+  check (birth_date is null or birth_date >= date '1900-01-01');
+
+create or replace function public.enforce_profile_birth_date_age()
+returns trigger
+language plpgsql
+as $$
+begin
+  if new.birth_date is not null and
+     (new.birth_date > current_date - interval '18 years'
+      or new.birth_date < date '1900-01-01') then
+    raise exception 'You must be at least 18 years old and provide a valid birth date.';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists profiles_enforce_birth_date_age on public.profiles;
+create trigger profiles_enforce_birth_date_age
+before insert or update of birth_date on public.profiles
+for each row execute function public.enforce_profile_birth_date_age();
+
 grant update (birth_date, cover_url) on public.profiles to authenticated;
 
 insert into storage.buckets (id,name,public,file_size_limit,allowed_mime_types)
