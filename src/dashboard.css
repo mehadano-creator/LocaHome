@@ -80,3 +80,95 @@
 .space-dashboard .space-security-note{background:linear-gradient(100deg,#0c343d,#12234a 70%,#29165a);border-color:#246d83}
 @media(max-width:760px){.space-welcome-banner{min-height:150px;margin:15px 0;padding:18px}.space-welcome-art{width:88px;height:100px;flex-basis:88px}.space-welcome-art .welcome-orbit{width:75px;height:75px}.space-welcome-art .welcome-house{width:55px;height:55px;border-radius:17px;font-size:43px}.space-welcome-art .welcome-spark{right:-2px;top:4px;font-size:19px}.space-welcome-copy h2{font-size:20px}.space-welcome-copy p{font-size:10px}.space-welcome-copy button{margin-top:11px}}
 @media(max-width:390px){.space-welcome-art{display:none}.space-welcome-copy{max-width:100%}}
+
+/* LocaHome unified visual language — profile, listings, bookings, messages, support and host tools */
+#home .backdrop{background:rgba(3,7,19,.78)!important;backdrop-filter:blur(13px)}
+#home .dialog,#home .listings-dialog,#home .listing-detail,#home .admin-dialog,
+#home .host-dialog,#home .profile-dialog,#home .analytics-dialog{
+  color:#edf3ff!important;background:linear-gradient(150deg,#111d32 0%,#0b1425 72%,#10152d 100%)!important;
+  border:1px solid #2a3a59!important;border-radius:22px!important;
+  box-shadow:0 28px 90px #0009!important;
+}
+#home .dialog :where(h1,h2,h3,h4),#home .listings-dialog :where(h1,h2,h3,h4),
+#home .profile-dialog :where(h1,h2,h3,h4),#home .host-dialog :where(h1,h2,h3,h4),
+#home .analytics-dialog :where(h1,h2,h3,h4){color:#f5f7ff!important;letter-spacing:-.025em}
+#home .dialog :where(p,small),#home .listings-dialog :where(p,small),
+#home .profile-dialog :where(p,small),#home .host-dialog :where(p,small),
+#home .analytics-dialog :where(p,small){color:#aab7d0}
+#home .dialog>small,#home .listings-dialog>small,#home .profile-dialog>small,#home .host-dialog>small,#home .analytics-dialog>small{
+  display:inline-block;margin:7px 0;color:#9b8cff!important;font-size:9px;font-weight:900;letter-spacing:1.5px
+}
+#home .dialog label,#home .host-dialog label,#home .profile-dialog label{color:#d6e0f4!important;font-weight:650}
+#home .dialog input,#home .dialog select,#home .dialog textarea,
+#home .host-dialog input,#home .host-dialog select,#home .host-dialog textarea,
+#home .profile-dialog input,#home .profile-dialog select,#home .profile-dialog textarea{
+  color:#f2f5ff!important;background:#0b1729!important;border:1px solid #30415f!important;border-radius:12px!important;
+  min-height:44px;box-shadow:inset 0 1px #ffffff06
+}
+#home .dialog input::placeholder,#home .dialog textarea::placeholder,
+#home .host-dialog input::placeholder,#home .host-dialog textarea::placeholder,
+#home .profile-dialog input::placeholder,#home .profile-dialog textarea::placeholder{color:#72819d!important}
+#home .dialog :where(input,select,textarea):focus,#home .host-dialog :where(input,select,textarea):focus,#home .profile-dialog :where(input,select,textarea):focus{
+  border-color:#7955ec!important;box-shadow:0 0 0 3px #7446e833!important;outline:0
+}
+#home .dialog .outline,#home .listings-dialog .outline,#home .profile-dialog .outline,#home .host-dialog .outline,
+#home .analytics-dialog .outline{color:#dce6fb!important;background:#14223a!important;border:1px solid #34496b!important;border-radius:11px}
+#home .dialog .primary,#home .listings-dialog .primary,#home .profile-dialog .primary,#home .host-dialog .primary,
+#home .analytics-dialog .primary{color:#fff!important;background:linear-gradient(105deg,#7138ef,#4d28c9)!important;border:1px solid #8662f5!important;border-radius:11px;box-shadow:0 7px 18px #532bc044}
+#home .dialog .close,#home .listings-dialog .close,#home .profile-dialog .close,#home .host-dialog .close{
+  color:#e4eaff!important;background:#1a2942!important;border:1px solid #354866!important;border-radius:12px
+}
+#home .message,#home .empty,#home .identity-panel,#home .cohost-invites,
+#home .listing-facts,#home .listing-extra,#home .listing-host-card,#home .host-trust-card,
+#home .listing-reviews,#home .price-breakdown,#home .review-form{
+  color:#dce7fb!important;background:linear-gradient(145deg,#17263e,#111d31)!important;border:1px solid #2c405f!important;border-radius:15px!important
+}
+#home .owner-list{display:grid;gap:11px;margin-top:15px}
+#home .owner-item,#home .conversation-row,#home .notification-item{
+  color:#e9efff!important;background:linear-gradient(145deg,#17243a,#101b2e)!important;
+  border:1px solid #2a3d5c!important;border-radius:15px!important;box-shadow:inset 0 1px #ffffff06
+}
+#home .owner-item h3,#home .owner-item b,#home .conversation-row b{color:#f3f6ff!important}
+#home .owner-item p,#home .owner-item small{color:#a9b7d0!important}
+#home .owner-item .status{border-radius:999px}
+#home .notification-item.unread{border-color:#6848ca!important;background:linear-gradient(110deg,#251d4a,#142039)!important}
+#home .thread{background:#091426!important;border:1px solid #293a58!important;border-radius:16px;padding:14px}
+#home .bubble{max-width:82%;padding:11px 14px;border:1px solid #304360;border-radius:15px;background:#192941;color:#edf3ff}
+#home .bubble.mine{margin-left:auto;background:linear-gradient(130deg,#4e2bb1,#35216e);border-color:#7655d7;color:#fff}
+#home .bubble small{display:block;margin-top:5px;color:#aebadd!important;font-size:9px}
+#home .message-form{display:flex;gap:9px;margin-top:12px}
+#home .message-form input{flex:1;min-width:0}
+#home .conversation-row{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;padding:14px;margin:7px 0;cursor:pointer}
+#home .conversation-row:hover,#home .owner-item:hover{border-color:#7654e9!important;transform:translateY(-1px)}
+#home .profile-cover{border:1px solid #344563;background:linear-gradient(110deg,#172b49,#33216d)!important;border-radius:16px}
+#home .profile-avatar-img{border:4px solid #17243a!important;box-shadow:0 8px 24px #0007}
+#home .profile-avatar-wrap{margin-top:-36px}
+#home .cover-edit,#home .avatar-edit{background:#17243a!important;color:#eaf0ff!important;border:1px solid #3a4d70!important;border-radius:10px}
+#home .analytics-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:18px 0}
+#home .analytics-grid>div,#home .analytics-extra>div{
+  padding:16px;border:1px solid #2d405f;border-radius:15px!important;
+  background:linear-gradient(145deg,#182944,#111c30)!important
+}
+#home .analytics-grid b,#home .analytics-extra b{display:block;color:#f6f8ff!important;font-size:24px}
+#home .analytics-grid small,#home .analytics-extra small{display:block;margin-top:5px;color:#aab7d0!important;font-size:10px}
+#home .analytics-trend{padding:17px;border:1px solid #2d405f;border-radius:16px;background:#111d31}
+#home .analytics-trend h3{color:#f2f5ff}
+#home .analytics-track{background:#263653!important;border-radius:99px;overflow:hidden}
+#home .analytics-track i{background:linear-gradient(90deg,#20c7b2,#7444ed)!important;border-radius:99px}
+#home .booking-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#home .booking-actions button{min-width:110px}
+#home .status{font-weight:800;letter-spacing:.01em}
+#home .wide{width:100%}
+#home .dialog :where(button,a),#home .listings-dialog :where(button,a),#home .profile-dialog :where(button,a),#home .host-dialog :where(button,a){transition:transform .18s ease,border-color .18s ease,filter .18s ease}
+#home .dialog :where(button,a):hover,#home .listings-dialog :where(button,a):hover,#home .profile-dialog :where(button,a):hover,#home .host-dialog :where(button,a):hover{filter:brightness(1.12)}
+#home .dialog :where(button,a):focus-visible,#home .listings-dialog :where(button,a):focus-visible{outline:3px solid #9274ff;outline-offset:3px}
+#home.dark-mode .dialog,#home.dark-mode .listings-dialog,#home.dark-mode .listing-detail,#home.dark-mode .admin-dialog,
+#home.dark-mode .host-dialog,#home.dark-mode .profile-dialog,#home.dark-mode .analytics-dialog{background:linear-gradient(150deg,#111d32,#0b1425 72%,#10152d)!important}
+@media(max-width:760px){
+ #home .analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #home .message-form{flex-direction:column}
+ #home .message-form button{width:100%}
+ #home .dialog,#home .listings-dialog,#home .profile-dialog,#home .host-dialog{max-height:calc(100dvh - 20px);overflow-y:auto}
+ #home .owner-item{padding:12px}
+}
+@media(max-width:390px){#home .analytics-grid{gap:8px}#home .analytics-grid>div{padding:12px}#home .analytics-grid b{font-size:20px}}
