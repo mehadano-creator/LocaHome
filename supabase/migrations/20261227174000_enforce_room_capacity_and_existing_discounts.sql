@@ -1,3 +1,18 @@
+alter table public.listings
+  add column if not exists seasonal_discount numeric(5,2) not null default 0,
+  add column if not exists seasonal_offer_starts_on date,
+  add column if not exists seasonal_offer_ends_on date;
+
+alter table public.listings
+  drop constraint if exists listings_seasonal_discount_range,
+  add constraint listings_seasonal_discount_range check (seasonal_discount between 0 and 100),
+  drop constraint if exists listings_seasonal_offer_dates_order,
+  add constraint listings_seasonal_offer_dates_order check (
+    seasonal_offer_starts_on is null
+    or seasonal_offer_ends_on is null
+    or seasonal_offer_ends_on >= seasonal_offer_starts_on
+  );
+
 create or replace function private.calculate_booking_price()
 returns trigger
 language plpgsql
