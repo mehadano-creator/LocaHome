@@ -25,7 +25,7 @@ const neighborhoodsByCity = {
  'Nador':['Centre Ville','Hay Al Matar','Bouarg','Arekmane'],
  'Béni Mellal':['Centre Ville','Ouled Hamdane','Aghbala','Hay Atlas']
 };
-const normalizeLocation = value => String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('fr').trim();
+const normalizeLocation = value => String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr').trim();
 const neighborhoodsForCity = city => neighborhoodsByCity[Object.keys(neighborhoodsByCity).find(key=>normalizeLocation(key)===normalizeLocation(city))] || [];
 const photo = 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1800&q=85'
 
