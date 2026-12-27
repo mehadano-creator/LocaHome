@@ -27,11 +27,49 @@ function CityExplorer({ listings, onChoose, onSelectListing }) {
   return <section className="lh-feature-section"><div className="lh-section-heading"><small>EXPLOREZ LE MAROC</small><h2>Destinations populaires</h2><p>Découvrez les logements disponibles par ville.</p></div><div className="lh-city-grid">{cities.map(city=><button key={city.city} className="lh-city-card" onClick={()=>{setActiveCity(city.city);const slug=city.city.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');window.history.pushState({locahomeCity:city.city},'', '/villes/'+slug+'/');document.title='Location à '+city.city+' | LocaHome';const meta=document.querySelector('meta[name="description"]');if(meta)meta.content='Découvrez les logements à louer à '+city.city+' avec LocaHome.';onChoose(city.city)}} style={{backgroundImage:city.image?'linear-gradient(0deg,rgba(9,20,32,.78),rgba(9,20,32,.05)),url('+city.image+')':undefined}}><b>{city.city}</b><span>{city.count} logement(s) · {city.min<Infinity?'Dès '+money(city.min):'Prix sur demande'}</span></button>)}</div>{activeCity&&<div className="lh-city-landing"><div><small>GUIDE DE DESTINATION</small><h3>{activeCity}</h3><p>{listings.filter(x=>x.status==='published'&&x.city?.toLowerCase()===activeCity.toLowerCase()).length} logements disponibles à explorer dans cette destination.</p></div><div className="lh-city-stays">{listings.filter(x=>x.status==='published'&&x.city?.toLowerCase()===activeCity.toLowerCase()).slice(0,4).map(x=><button key={x.id} onClick={()=>onSelectListing(x)}><b>{x.title}</b><span>{money(nightPrice(x),x.currency)}{priceUnit(x)}</span></button>)}</div><button className="outline" onClick={()=>{setActiveCity('');window.history.pushState({},'', '/');document.title='LocaHome — Contrôlez votre séjour';const meta=document.querySelector('meta[name="description"]');if(meta)meta.content='LocaHome — trouvez votre prochain logement partout dans le monde.'}}>Fermer le guide</button></div>}</section>
 }
 
-function PriceMap({ listings, onSelect }) {
-  const located = listings.filter(x=>x.status==='published' && Number.isFinite(Number(x.latitude)) && Number.isFinite(Number(x.longitude)) && x.latitude!==null && x.longitude!==null)
-  if (!located.length) return <section className="lh-feature-section"><div className="lh-section-heading"><small>CARTE DES PRIX</small><h2>Explorez sur la carte</h2><p>Les annonces avec coordonnées GPS apparaîtront ici dès qu’elles seront géolocalisées.</p></div></section>
-  const moroccoBounds='-17.2%2C20.7%2C-1.0%2C36.1'
-  return <section className="lh-feature-section"><div className="lh-section-heading"><small>CARTE INTERACTIVE DU MAROC</small><h2>Explorez les logements sur la carte</h2><p>{located.length} logement(s) géolocalisé(s). La carte couvre le Maroc dans son ensemble, avec les villes et le Sahara dans une même vue.</p></div><div className="lh-map-layout"><iframe title="Carte interactive du Maroc et des logements LocaHome" loading="lazy" referrerPolicy="no-referrer-when-downgrade" src={'https://www.openstreetmap.org/export/embed.html?bbox='+moroccoBounds+'&layer=mapnik'}/><div className="lh-map-prices">{located.slice(0,12).map(x=><article key={x.id}><button className="lh-map-listing-select" onClick={()=>onSelect(x)}><b>{money(nightPrice(x),x.currency)}{priceUnit(x)}</b><span>{x.title} · {x.city}</span></button><a href={'https://www.openstreetmap.org/?mlat='+encodeURIComponent(x.latitude)+'&mlon='+encodeURIComponent(x.longitude)+'#map=15/'+encodeURIComponent(x.latitude)+'/'+encodeURIComponent(x.longitude)} target="_blank" rel="noreferrer">Voir l’emplacement ↗</a></article>)}</div></div></section>
+function PriceMap({ listings, onSelect, language='fr' }) {
+  const [zoom,setZoom]=useState(5)
+  const [mapSize,setMapSize]=useState({width:700,height:410})
+  const mapRef=useRef(null)
+  useEffect(()=>{
+    const node=mapRef.current
+    if(!node)return
+    const update=()=>{const rect=node.getBoundingClientRect();if(rect.width>0)setMapSize({width:rect.width,height:Math.max(300,Math.min(460,rect.width*.58))})}
+    update()
+    const observer=new ResizeObserver(update)
+    observer.observe(node)
+    return()=>observer.disconnect()
+  },[])
+  const center={lat:29.5,lon:-8.0}
+  const world=(lat,lon,z)=>{
+    const scale=256*Math.pow(2,z),sin=Math.sin(lat*Math.PI/180)
+    return {x:(lon+180)/360*scale,y:(.5-Math.log((1+sin)/(1-sin))/(4*Math.PI))*scale}
+  }
+  const centerWorld=world(center.lat,center.lon,zoom)
+  const width=mapSize.width,height=mapSize.height
+  const tileLeft=Math.floor((centerWorld.x-width/2)/256),tileTop=Math.floor((centerWorld.y-height/2)/256)
+  const tileRight=Math.floor((centerWorld.x+width/2)/256),tileBottom=Math.floor((centerWorld.y+height/2)/256)
+  const tiles=[]
+  for(let x=tileLeft;x<=tileRight;x++)for(let y=tileTop;y<=tileBottom;y++){
+    const n=Math.pow(2,zoom)
+    if(y<0||y>=n)continue
+    const wrapped=((x%n)+n)%n
+    tiles.push({key:zoom+'-'+wrapped+'-'+y,x:(x*256-centerWorld.x+width/2),y:(y*256-centerWorld.y+height/2),url:'https://tile.openstreetmap.org/'+zoom+'/'+wrapped+'/'+y+'.png'})
+  }
+  const located=listings.filter(x=>x.status==='published'&&Number.isFinite(Number(x.latitude))&&Number.isFinite(Number(x.longitude))&&x.latitude!==null&&x.longitude!==null)
+  const pinRows=located.map(item=>{const p=world(Number(item.latitude),Number(item.longitude),zoom);return {...item,left:width/2+p.x-centerWorld.x,top:height/2+p.y-centerWorld.y}}).filter(x=>x.left>=-12&&x.left<=width+12&&x.top>=-12&&x.top<=height+12)
+  const copy={
+    fr:{eyebrow:'CARTE INTERACTIVE DU MAROC',title:'Explorez les logements sur la carte',desc:n=>n+' logement(s) géolocalisé(s). Le Maroc et le Sahara sont présentés dans une seule vue.',zoomIn:'Agrandir',zoomOut:'Réduire',empty:'Aucune annonce géolocalisée pour le moment.',price:'Voir le logement',attribution:'© OpenStreetMap'},
+    ar:{eyebrow:'خريطة المغرب التفاعلية',title:'اكتشف السكن على الخريطة',desc:n=>n+' إعلاناً محدد الموقع. المغرب والصحراء في خريطة موحدة.',zoomIn:'تكبير',zoomOut:'تصغير',empty:'لا توجد إعلانات محددة الموقع حالياً.',price:'عرض السكن',attribution:'© OpenStreetMap'},
+    en:{eyebrow:'INTERACTIVE MOROCCO MAP',title:'Explore rentals on the map',desc:n=>n+' geolocated listing(s). Morocco and the Sahara appear in one unified view.',zoomIn:'Zoom in',zoomOut:'Zoom out',empty:'No geolocated listings yet.',price:'View listing',attribution:'© OpenStreetMap'},
+    es:{eyebrow:'MAPA INTERACTIVO DE MARRUECOS',title:'Explora alojamientos en el mapa',desc:n=>n+' alojamiento(s) geolocalizado(s). Marruecos y el Sáhara en una sola vista.',zoomIn:'Acercar',zoomOut:'Alejar',empty:'Aún no hay alojamientos geolocalizados.',price:'Ver alojamiento',attribution:'© OpenStreetMap'},
+    de:{eyebrow:'INTERAKTIVE MAROKKO-KARTE',title:'Unterkünfte auf der Karte entdecken',desc:n=>n+' geolokalisierte Unterkunft/Unterkünfte. Marokko und Sahara in einer Ansicht.',zoomIn:'Vergrößern',zoomOut:'Verkleinern',empty:'Noch keine geolokalisierten Unterkünfte.',price:'Unterkunft ansehen',attribution:'© OpenStreetMap'},
+    it:{eyebrow:'MAPPA INTERATTIVA DEL MAROCCO',title:'Esplora gli alloggi sulla mappa',desc:n=>n+' alloggi geolocalizzati. Marocco e Sahara in un’unica vista.',zoomIn:'Ingrandisci',zoomOut:'Riduci',empty:'Nessun alloggio geolocalizzato.',price:'Vedi alloggio',attribution:'© OpenStreetMap'}
+  }[language]||null
+  const t=copy||{
+    eyebrow:'CARTE INTERACTIVE DU MAROC',title:'Explorez les logements sur la carte',desc:n=>n+' logement(s) géolocalisé(s).',zoomIn:'Agrandir',zoomOut:'Réduire',empty:'Aucune annonce géolocalisée pour le moment.',price:'Voir le logement',attribution:'© OpenStreetMap'
+  }
+  return <section className="lh-feature-section"><div className="lh-section-heading"><small>{t.eyebrow}</small><h2>{t.title}</h2><p>{t.desc(located.length)}</p></div>{!located.length?<p className="lh-map-empty">{t.empty}</p>:<div className="lh-map-layout"><div className="lh-map-canvas" ref={mapRef} style={{height:mapSize.height}}><div className="lh-map-tiles">{tiles.map(tile=><img key={tile.key} alt="" draggable="false" src={tile.url} style={{left:tile.x,top:tile.y}} onError={e=>{e.currentTarget.style.opacity='.2'}}/>)}</div><div className="lh-map-pins">{pinRows.map(x=><button key={x.id} title={x.title+' · '+money(nightPrice(x),x.currency)} aria-label={t.price+': '+x.title} className="lh-map-pin" style={{left:x.left,top:x.top}} onClick={()=>onSelect(x)}><span>{money(nightPrice(x),x.currency)}</span></button>)}</div><div className="lh-map-zoom"><button onClick={()=>setZoom(z=>Math.min(8,z+1))} aria-label={t.zoomIn}>+</button><button onClick={()=>setZoom(z=>Math.max(4,z-1))} aria-label={t.zoomOut}>−</button></div><small className="lh-map-attribution">{t.attribution}</small></div><div className="lh-map-prices">{located.slice(0,20).map(x=><article key={x.id}><button className="lh-map-listing-select" onClick={()=>onSelect(x)}><b>{money(nightPrice(x),x.currency)}{priceUnit(x)}</b><span>{x.title} · {x.city}</span></button></article>)}</div></div>}</section>
 }
 
 function PriceAlert({ supabase, user, listing }) {
@@ -111,13 +149,13 @@ function BusinessInbox({supabase}) {
  return <section className="lh-feature-section"><div className="lh-section-heading"><small>ADMINISTRATION</small><h2>Demandes LocaHome Business</h2><p>Demandes professionnelles reçues.</p></div>{message&&<p className="lh-muted">{message}</p>}{rows.length?rows.map(x=><article className="lh-business-lead" key={x.id}><b>{x.company_name}</b><span>{x.contact_name} · {x.work_email}</span><span>{[x.city,x.phone].filter(Boolean).join(' · ')}</span><span>{x.expected_monthly_bookings||'—'} réservations/mois</span>{x.details&&<p>{x.details}</p>}<select value={x.status} onChange={e=>change(x.id,e.target.value)}><option value="new">Nouvelle</option><option value="contacted">Contactée</option><option value="qualified">Qualifiée</option><option value="closed">Clôturée</option></select></article>):<p>Aucune demande professionnelle pour le moment.</p>}</section>
 }
 
-export default function GlobalFeatures({supabase,user,hostStatus,isAdmin,listings=[],selectedListing,onSelectListing,onChooseCity}) {
+export default function GlobalFeatures({supabase,user,hostStatus,isAdmin,listings=[],selectedListing,onSelectListing,onChooseCity,language='fr'}) {
  const [offers,setOffers]=useState([])
  useEffect(()=>{let active=true;if(!supabase){setOffers([]);return()=>{active=false}}supabase.from('seasonal_offers').select('id,title,discount_percent,starts_on,ends_on,listing_id').eq('active',true).lte('starts_on',new Date().toISOString().slice(0,10)).gte('ends_on',new Date().toISOString().slice(0,10)).then(({data})=>{if(active)setOffers(data||[])});return()=>{active=false}},[listings.length])
  const offerRows=offers.map(o=>({...o,listing:listings.find(l=>l.id===o.listing_id)})).filter(o=>o.listing)
  return <div className="lh-growth-hub">
   <CityExplorer listings={listings} onChoose={onChooseCity} onSelectListing={onSelectListing}/>
-  <PriceMap listings={listings} onSelect={onSelectListing}/>
+  <PriceMap listings={listings} onSelect={onSelectListing} language={language}/>
   {offerRows.length>0&&<section className="lh-feature-section"><div className="lh-section-heading"><small>OFFRES LIMITÉES</small><h2>Offres saisonnières</h2></div><div className="lh-offer-cards">{offerRows.map(o=><button key={o.id} onClick={()=>onSelectListing({...o.listing,seasonal_discount:Number(o.discount_percent),seasonal_offer_title:o.title,seasonal_offer_starts_on:o.starts_on,seasonal_offer_ends_on:o.ends_on})}><b>-{o.discount_percent}%</b><strong>{o.title}</strong><span>{o.listing.title} · {o.listing.city}</span><strong>{money(nightPrice(o.listing)*(1-Number(o.discount_percent)/100),o.listing.currency)}{priceUnit(o.listing)}</strong></button>)}</div></section>}
   {user&&<>{hostStatus==='approved'&&<HostGrowthDashboard supabase={supabase} user={user} listings={listings}/>}<LoyaltyPanel supabase={supabase} user={user}/></>}
   <BusinessPortal supabase={supabase} user={user}/>
