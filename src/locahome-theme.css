@@ -456,3 +456,60 @@
  #home .categories{padding-top:170px}
  #home[dir="rtl"] .search{left:50%!important;right:auto!important;transform:translateX(-50%)!important}
 }
+
+
+/* Interactive rental map with geolocated price pins */
+#home .lh-map-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(250px,.8fr);gap:14px;align-items:stretch}
+#home .lh-map-canvas{position:relative;overflow:hidden;border:1px solid var(--lh-border);border-radius:18px;background:#e8edf0;isolation:isolate}
+#home .lh-map-tiles{position:absolute;inset:0}
+#home .lh-map-tiles img{position:absolute;width:256px;height:256px;max-width:none;user-select:none}
+#home .lh-map-pins{position:absolute;inset:0;pointer-events:none}
+#home .lh-map-pin{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;border:2px solid #fff;border-radius:999px;background:#7c3aed;color:#fff;padding:6px 9px;box-shadow:0 3px 12px #17102055;font-size:10px;font-weight:800;white-space:nowrap;cursor:pointer}
+#home .lh-map-pin:after{content:"";position:absolute;left:50%;bottom:-6px;width:9px;height:9px;background:#7c3aed;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:translateX(-50%) rotate(45deg)}
+#home .lh-map-pin:hover{z-index:4;transform:translate(-50%,-110%) scale(1.06)}
+#home .lh-map-zoom{position:absolute;z-index:5;top:12px;right:12px;display:grid;gap:5px}
+#home .lh-map-zoom button{width:36px;height:36px;border:1px solid #ddd;border-radius:10px;background:#fff;color:#222;font-size:22px;box-shadow:0 2px 8px #0002}
+#home .lh-map-attribution{position:absolute;right:5px;bottom:4px;padding:2px 5px;border-radius:4px;background:#ffffffd9;color:#263238;font-size:9px}
+#home .lh-map-empty{padding:22px;border:1px dashed var(--lh-border);border-radius:14px}
+#home .lh-map-prices{max-height:410px;overflow:auto}
+@media(max-width:760px){#home .lh-map-layout{grid-template-columns:1fr}#home .lh-map-canvas{min-height:300px}#home .lh-map-prices{grid-template-columns:1fr;max-height:250px}}
+
+
+#home .booking-extras{display:grid;gap:8px;margin:12px 0;padding:12px;border:1px solid var(--lh-border);border-radius:12px;background:var(--lh-surface)}
+#home .booking-extras>label{display:flex;align-items:center;gap:9px;font-size:12px}
+#home .booking-extras input{width:16px;height:16px;accent-color:#7c3aed}
+#home .price-breakdown{display:grid;gap:8px}
+#home .price-breakdown>span,#home .price-breakdown>strong{display:flex;justify-content:space-between;gap:12px;align-items:center}
+#home .price-breakdown>strong{padding-top:8px;border-top:1px solid var(--lh-border)}
+#home .price-breakdown small{line-height:1.5}
+
+
+#home .booking-coupon{display:grid;gap:7px;margin:12px 0;padding:12px;border:1px solid var(--lh-border);border-radius:12px;background:var(--lh-surface)}
+#home .booking-coupon label{display:grid;gap:6px;font-size:12px;font-weight:650}
+#home .booking-coupon input{width:100%;min-height:42px;border:1px solid var(--lh-border);border-radius:9px;padding:8px 11px;background:var(--lh-card);color:var(--lh-text);text-transform:uppercase}
+#home .booking-coupon small{line-height:1.45;color:var(--lh-muted)}
+#home .lh-coupon-form{display:grid;gap:12px;padding:16px;border:1px solid var(--lh-border);border-radius:14px;background:var(--lh-surface)}
+#home .lh-coupon-form .profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#home .lh-coupon-form label{display:grid;gap:6px;font-size:12px;font-weight:650}
+#home .lh-coupon-form input{width:100%;min-width:0;min-height:40px;border:1px solid var(--lh-border);border-radius:9px;padding:8px;background:var(--lh-card);color:var(--lh-text)}
+#home .lh-coupon-list{display:grid;gap:8px;margin-top:14px}
+#home .lh-coupon-list article{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--lh-border);border-radius:12px}
+#home .lh-coupon-list article>div{display:grid;gap:4px;min-width:0}
+#home .lh-coupon-list article span{font-size:12px;color:var(--lh-muted)}
+@media(max-width:600px){#home .lh-coupon-form .profile-grid{grid-template-columns:1fr}#home .lh-coupon-list article{align-items:flex-start;flex-direction:column}}
+
+
+/* Hotel and riad owner profile + guest booking requirements */
+.hotel-owner-fields,.hotel-guest-details,.hotel-booking-guest{display:grid;gap:12px;margin:14px 0;padding:16px;border:1px solid var(--lh-border,#ddd);border-radius:14px;background:var(--lh-surface,#fff)}
+.hotel-owner-fields>p{margin:0;font-size:13px;line-height:1.5;color:var(--lh-muted,#717171)}
+.hotel-owner-fields .listing-choice-grid label,.hotel-guest-details .hotel-id-confirm{display:flex;align-items:center;gap:9px}
+.hotel-owner-fields input[type=checkbox],.hotel-guest-details input[type=checkbox]{width:17px;height:17px;flex:0 0 auto;accent-color:#7c3aed}
+.hotel-guest-details label{display:grid;gap:6px;font-size:13px}
+.hotel-guest-details .hotel-id-confirm{display:flex;line-height:1.5}
+.hotel-booking-guest{gap:5px;background:var(--lh-panel,#f7f7f7);font-size:13px}
+.hotel-booking-guest p{margin:2px 0}
+.hotel-public-facts a{margin-top:8px}
+
+.hotel-room-editor,.hotel-room-picker{display:grid;gap:12px;padding:16px;border:1px solid var(--border,#ddd);border-radius:16px;margin:16px 0;background:var(--surface,#fff)}.hotel-room-editor h4,.hotel-room-picker h3{margin:0}.hotel-room-editor-row{display:grid;grid-template-columns:1fr auto;gap:6px;padding:10px;border:1px solid var(--border,#ddd);border-radius:12px}.hotel-room-editor-row span{color:var(--muted,#717171);font-size:.9rem}.hotel-room-editor-row label{grid-column:1/-1}.hotel-room-editor .profile-grid,.hotel-room-picker>div{display:grid;gap:10px}.hotel-room-picker select{width:100%}.hotel-room-picker p{margin:6px 0;color:var(--muted,#717171)}@media(max-width:600px){.hotel-room-editor-row{grid-template-columns:1fr}}
+
+.seasonal-rate-editor{background:var(--lh-panel,#f7f7f7)}.seasonal-rate-editor>p,.detail-note{color:var(--lh-muted,#717171);font-size:13px;line-height:1.55}.seasonal-rate-editor .hotel-room-editor-row{align-items:center}.seasonal-rate-editor .hotel-room-editor-row b{font-size:14px}.seasonal-rate-editor .hotel-room-editor-row label{display:flex;align-items:center;gap:8px}.seasonal-rate-editor input[type=checkbox]{width:17px;height:17px;accent-color:#7c3aed}.seasonal-rate-editor button{justify-self:start;max-width:100%}

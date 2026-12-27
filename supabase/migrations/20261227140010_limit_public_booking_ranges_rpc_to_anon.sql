@@ -1,0 +1,1 @@
+revoke execute on function public.get_public_listing_booked_ranges(uuid[]) from authenticated; grant execute on function public.get_public_listing_booked_ranges(uuid[]) to anon;
