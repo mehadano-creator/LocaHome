@@ -519,3 +519,8 @@ footer{background:#0d1a25}
 @media(max-width:700px){.lh-city-stays{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .seasonal-discount-note{padding:10px 12px;border-radius:11px;background:#eaf8f2;color:#087a55;font-size:12px;font-weight:700}
+
+.lh-install-banner{position:fixed;z-index:1000;left:16px;right:16px;bottom:18px;max-width:620px;margin:auto;padding:14px 48px 14px 16px;border:1px solid #d9e4e8;border-radius:16px;background:#fff;color:#101d2c;box-shadow:0 12px 40px rgba(16,29,44,.2);display:flex;align-items:center;justify-content:space-between;gap:14px}
+.lh-install-banner>div{display:grid;gap:4px}.lh-install-banner span{font-size:12px;color:#66727b}.lh-install-banner button{border:0;border-radius:10px;padding:10px 15px;background:#31c6a0;color:#fff;font-weight:800;white-space:nowrap}.lh-install-banner .lh-install-close{position:absolute;right:7px;top:7px;padding:4px 8px;background:transparent;color:#66727b;font-size:20px}
+.lh-reward-history{max-width:620px;margin-top:16px}.lh-reward-history>div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line,#ddd);font-size:12px}.lh-reward-history .positive{color:#168b72}.lh-reward-history .negative{color:#b45353}.lh-risk-panel{margin-top:18px;padding:18px;border:1px solid var(--line,#ddd);border-radius:15px;background:var(--surface,#fff)}.lh-risk-panel>p,.lh-risk-panel small{font-size:12px;color:var(--muted,#777)}.lh-risk-panel article{display:grid;gap:4px;padding:11px;margin-top:8px;border-radius:10px;background:#fff5e8;color:#79430a}.lh-risk-panel article span{font-size:12px}
+.dark-mode .lh-install-banner{background:#17232b;color:#fff;border-color:#30434c}.dark-mode .lh-risk-panel article{background:#3b2b1b;color:#ffcf91}
