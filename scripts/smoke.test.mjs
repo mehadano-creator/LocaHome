@@ -70,3 +70,14 @@ test('hotel room categories and inventory are part of host and guest booking flo
   assert.match(migration, /pg_advisory_xact_lock/)
   assert.match(styles, /\.hotel-room-picker/)
 })
+
+test('hotel room availability lookup exposes only room inventory for published stays', async () => {
+  const app = await read('../src/App.jsx')
+  const migration = await read('../supabase/migrations/20261227171000_public_hotel_room_availability.sql')
+  assert.match(app, /get_public_hotel_room_availability/)
+  assert.match(app, /available_units/)
+  assert.match(migration, /status in \('pending','accepted'\)/)
+  assert.match(migration, /p_check_in/)
+  assert.match(migration, /p_check_out/)
+  assert.doesNotMatch(migration, /guest_id|guest_details|phone|email/i)
+})
