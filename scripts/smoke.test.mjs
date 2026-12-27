@@ -124,5 +124,5 @@ test('booking validates guest capacity and server recalculates final price', asy
   assert.match(migration, /add column if not exists seasonal_discount/i)
   assert.match(migration, /seasonal_offer_starts_on date/i)
   assert.match(migration, /seasonal_offer_ends_on date/i)
-  assert.match(migration, /new\.guests > coalesce\(v_room\.max_guests, 1\) \* v_rooms/i)
+  assert.match(migration, /greatest\(1, coalesce\(new\.guests, 1\)\) > coalesce\(v_room\.max_guests, 1\) \* v_rooms/i)
 })
