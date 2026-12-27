@@ -39,11 +39,11 @@ export function BookingCalendarButton({ booking }) {
     const date = value => String(value || '').replaceAll('-', '')
     const escape = value => String(value || '').replace(/\\/g, '\\\\').replace(/,/g, '\\,').replace(/;/g, '\\;').replace(/\r?\n/g, '\\n')
     const start = date(booking.check_in), end = date(booking.check_out)
-    if (!/^\\d{8}$/.test(start) || !/^\\d{8}$/.test(end)) return
+    if (!/^\d{8}$/.test(start) || !/^\d{8}$/.test(end)) return
     const title = escape('LocaHome · ' + (booking.listings?.title || 'Réservation'))
     const description = escape('Réservation LocaHome · ' + (booking.listings?.city || '') + ' · Référence ' + booking.id)
-    const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//LocaHome//Booking Calendar//FR','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:' + booking.id + '@locahome.app','DTSTAMP:' + new Date().toISOString().replace(/[-:]/g,'').replace(/\\.\\d{3}/,''),
-      'DTSTART;VALUE=DATE:' + start,'DTEND;VALUE=DATE:' + end,'SUMMARY:' + title,'DESCRIPTION:' + description,'END:VEVENT','END:VCALENDAR'].join('\\r\\n')
+    const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//LocaHome//Booking Calendar//FR','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:' + booking.id + '@locahome.app','DTSTAMP:' + new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,''),
+      'DTSTART;VALUE=DATE:' + start,'DTEND;VALUE=DATE:' + end,'SUMMARY:' + title,'DESCRIPTION:' + description,'END:VEVENT','END:VCALENDAR'].join('\r\n')
     const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a'); a.href = url; a.download = 'locahome-reservation-' + booking.id + '.ics'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url)
