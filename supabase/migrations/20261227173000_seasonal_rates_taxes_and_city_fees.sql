@@ -110,6 +110,8 @@ begin
 end;
 $function$;
 
+revoke all on function private.guard_listing_seasonal_rate() from public, anon, authenticated;
+
 drop trigger if exists guard_listing_seasonal_rate on public.listing_seasonal_rates;
 create trigger guard_listing_seasonal_rate
 before insert or update on public.listing_seasonal_rates
