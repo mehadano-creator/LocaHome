@@ -709,7 +709,7 @@ footer>small{display:block;max-width:1320px;margin:auto}
  .lh-install-banner span{font-size:11px}.lh-install-banner button{padding:9px 11px;font-size:11px}
 }
 @media(max-width:380px){
- .actions .logout-btn{display:none}
+ .actions .logout-btn{display:inline-flex!important;flex:0 0 auto;visibility:visible!important;opacity:1!important;position:relative;z-index:2}
  .cards{gap:8px}.card-info{padding:9px}
  .cover{aspect-ratio:1/1}.lh-city-grid{grid-template-columns:1fr}
  .lh-offer-cards{grid-template-columns:1fr}
