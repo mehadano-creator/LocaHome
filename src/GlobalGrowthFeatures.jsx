@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 const money = (value, currency='MAD') => `${Number(value||0).toLocaleString('fr-FR')} ${currency}`
 const nightPrice = item => Number(item.price_per_night || item.price_per_month || 0)
