@@ -1,5 +1,4 @@
 import { mkdir, writeFile } from 'node:fs/promises'
-import { existsSync } from 'node:fs'
 import path from 'node:path'
 
 const baseUrl = 'https://locahome.mehadano.workers.dev'
@@ -58,7 +57,7 @@ for (const city of names) {
  const cityUrl = baseUrl + '/villes/' + citySlug + '/'
  sitemap.add(cityUrl)
  const cityPath = path.join('public','villes',citySlug,'index.html')
- if (!existsSync(cityPath)) {
+ {
   const description = 'Découvrez les locations à ' + city + ', au Maroc. Explorez les quartiers, comparez les logements, les équipements et les tarifs sur LocaHome.'
   const areaLinks = links(cities[city], area => '/quartiers/' + citySlug + '/' + slug(area) + '/')
   await mkdir(path.dirname(cityPath),{recursive:true})
