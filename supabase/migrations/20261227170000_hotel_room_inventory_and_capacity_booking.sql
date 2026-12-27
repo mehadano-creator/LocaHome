@@ -141,13 +141,21 @@ with check (
        and l.host_id <> (select auth.uid())
        and (
          (l.listing_type in ('hotel','riad')
-           and exists (
-             select 1 from public.hotel_room_types rt
-              where rt.id = bookings.room_type_id
-                and rt.listing_id = l.id
-                and rt.active = true
-                and bookings.rooms_count between 1 and rt.total_units
-                and bookings.guests <= rt.max_guests * bookings.rooms_count
+           and (
+             exists (
+               select 1 from public.hotel_room_types rt
+                where rt.id = bookings.room_type_id
+                  and rt.listing_id = l.id
+                  and rt.active = true
+                  and bookings.rooms_count between 1 and rt.total_units
+                  and bookings.guests <= rt.max_guests * bookings.rooms_count
+             )
+             or (
+               bookings.room_type_id is null
+               and bookings.rooms_count = 1
+               and bookings.guests <= l.max_guests
+               and not exists (select 1 from public.hotel_room_types rt where rt.listing_id = l.id and rt.active)
+             )
            ))
          or
          (l.listing_type not in ('hotel','riad')
