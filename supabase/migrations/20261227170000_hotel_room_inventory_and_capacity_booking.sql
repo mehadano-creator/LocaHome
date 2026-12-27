@@ -56,28 +56,40 @@ begin
   if not found then raise exception 'Property not found'; end if;
   if v_listing.listing_type in ('hotel','riad') then
     if new.room_type_id is null then
-      raise exception 'Choose a room type before booking this hotel or riad';
-    end if;
-    select * into v_room
-      from public.hotel_room_types
-     where id = new.room_type_id and listing_id = new.listing_id and active = true
-     for update;
-    if not found then raise exception 'This room type is no longer available'; end if;
-    if new.rooms_count < 1 or new.rooms_count > v_room.total_units then
-      raise exception 'Requested room count is not available';
-    end if;
-    if new.guests > v_room.max_guests * new.rooms_count then
-      raise exception 'Guest count exceeds the selected room capacity';
-    end if;
-    select coalesce(sum(b.rooms_count),0)::integer into v_booked_units
-      from public.bookings b
-     where b.room_type_id = new.room_type_id
-       and b.id is distinct from new.id
-       and b.status in ('pending','accepted')
-       and pg_catalog.daterange(b.check_in,b.check_out,'[)') &&
-           pg_catalog.daterange(new.check_in,new.check_out,'[)');
-    if v_booked_units + new.rooms_count > v_room.total_units then
-      raise exception 'Not enough rooms available for these dates';
+      if exists (select 1 from public.hotel_room_types rt where rt.listing_id = new.listing_id and rt.active) then
+        raise exception 'Choose a room type before booking this hotel or riad';
+      end if;
+      if exists (
+        select 1 from public.bookings b
+         where b.listing_id = new.listing_id and b.id is distinct from new.id
+           and b.status in ('pending','accepted')
+           and pg_catalog.daterange(b.check_in,b.check_out,'[)') &&
+               pg_catalog.daterange(new.check_in,new.check_out,'[)')
+      ) then
+        raise exception 'These dates are no longer available';
+      end if;
+    else
+      select * into v_room
+        from public.hotel_room_types
+       where id = new.room_type_id and listing_id = new.listing_id and active = true
+       for update;
+      if not found then raise exception 'This room type is no longer available'; end if;
+      if new.rooms_count < 1 or new.rooms_count > v_room.total_units then
+        raise exception 'Requested room count is not available';
+      end if;
+      if new.guests > v_room.max_guests * new.rooms_count then
+        raise exception 'Guest count exceeds the selected room capacity';
+      end if;
+      select coalesce(sum(b.rooms_count),0)::integer into v_booked_units
+        from public.bookings b
+       where b.room_type_id = new.room_type_id
+         and b.id is distinct from new.id
+         and b.status in ('pending','accepted')
+         and pg_catalog.daterange(b.check_in,b.check_out,'[)') &&
+             pg_catalog.daterange(new.check_in,new.check_out,'[)');
+      if v_booked_units + new.rooms_count > v_room.total_units then
+        raise exception 'Not enough rooms available for these dates';
+      end if;
     end if;
   else
     if new.room_type_id is not null then
@@ -106,3 +118,42 @@ end;
 $function$;
 comment on table public.hotel_room_types is 'Sellable room categories and physical unit inventory for hotel and riad listings.';
 comment on column public.bookings.rooms_count is 'Number of physical rooms reserved; used for hotel/riad inventory checks.';
+
+drop policy if exists "verified guests request bookings" on public.bookings;
+create policy "verified guests request bookings" on public.bookings
+for insert to authenticated
+with check (
+  guest_id = (select auth.uid())
+  and guest_id <> host_id
+  and check_out > check_in
+  and check_in >= current_date
+  and guests >= 1
+  and total_price >= 0
+  and exists (
+    select 1 from public.profiles p
+     where p.id = (select auth.uid()) and p.identity_status = 'verified'
+  )
+  and exists (
+    select 1 from public.listings l
+     where l.id = bookings.listing_id
+       and l.status = 'published'
+       and l.host_id = bookings.host_id
+       and l.host_id <> (select auth.uid())
+       and (
+         (l.listing_type in ('hotel','riad')
+           and exists (
+             select 1 from public.hotel_room_types rt
+              where rt.id = bookings.room_type_id
+                and rt.listing_id = l.id
+                and rt.active = true
+                and bookings.rooms_count between 1 and rt.total_units
+                and bookings.guests <= rt.max_guests * bookings.rooms_count
+           ))
+         or
+         (l.listing_type not in ('hotel','riad')
+           and bookings.room_type_id is null
+           and bookings.rooms_count = 1
+           and bookings.guests <= l.max_guests)
+       )
+  )
+);
