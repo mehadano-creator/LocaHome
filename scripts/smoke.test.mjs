@@ -37,3 +37,22 @@ test('private booking-date RPC is restricted to anonymous callers', async () => 
   assert.match(migration, /revoke execute[\s\S]*authenticated/i)
   assert.match(migration, /grant execute[\s\S]*anon/i)
 })
+
+test('hotel and riad listings store map links and structured business details', async () => {
+  const app = await read('../src/App.jsx')
+  const migration = await read('../supabase/migrations/20261227160000_hotel_riad_details_and_booking_requirements.sql')
+  assert.match(app, /function parseMapCoordinates/)
+  assert.match(app, /updateListingMapUrl/)
+  assert.match(app, /map_url:listingForm\.map_url/)
+  assert.match(migration, /add column if not exists map_url text/i)
+  assert.match(migration, /booking_requirements jsonb/i)
+  assert.match(migration, /guest_details jsonb/i)
+})
+
+test('hotel booking requirements are validated and shared with the host', async () => {
+  const app = await read('../src/App.jsx')
+  assert.match(app, /guest_details:\['hotel','riad'\]/)
+  assert.match(app, /require_id_on_arrival/)
+  assert.match(app, /b\.guest_details\.full_name/)
+  assert.match(app, /b\.guest_details\.phone/)
+})
