@@ -1,12 +1,12 @@
 {
-  "name": "LocaHome — Locations",
+  "name": "LocaHome by Adano Meh",
   "short_name": "LocaHome",
-  "description": "Trouvez votre prochain logement.",
+  "description": "LocaHome by Adano Meh — trouvez votre prochain logement.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#101d2c",
+  "background_color": "#15052f",
+  "theme_color": "#23084d",
   "icons": [
     {
       "src": "/locahome-mark.svg",
