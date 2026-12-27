@@ -1046,8 +1046,18 @@ footer .social-links a:hover{transform:translateY(-2px)}
   #home .actions .notification-button i{font-size:9px}
 }
 @media(max-width:420px){
-  #home .brand .wordmark{display:none}
-  #home .brand{flex:0 0 36px}
+  #home .brand .wordmark{font-size:13px}
+  #home .brand small{display:none}
   #home .actions .primary{font-size:0!important;width:34px;height:34px;min-width:34px;padding:0!important}
   #home .actions .primary:before{content:"⌂";font-size:19px;line-height:1}
+}
+@media(max-width:380px){
+  #home .mark{width:32px;height:32px;flex-basis:32px}
+  #home .brand .wordmark{font-size:12px}
+  #home .actions .theme-toggle{display:none!important}
+  #home .language-picker{padding:3px 5px}
+  #home .language-picker select{max-width:64px}
+  #home .actions .primary,
+  #home .actions .notification-button,
+  #home .actions .logout-btn{width:32px;height:32px;min-width:32px;flex-basis:32px}
 }
