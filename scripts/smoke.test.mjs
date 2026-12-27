@@ -88,3 +88,10 @@ test('hotel inventory cannot be deleted or reduced below existing reservations',
   assert.match(migration, /guard_hotel_room_inventory_update/)
   assert.match(migration, /Room inventory cannot be reduced below already reserved rooms/)
 })
+
+test('hotel search cards use the lowest active room rate and do not hide partial inventory', async () => {
+  const app = await read('../src/App.jsx')
+  assert.match(app, /lowestRoomRate/)
+  assert.match(app, /!\['hotel','riad'\]\.includes\(x\.listing_type\)\|\|!bookedRanges\.some/)
+  assert.match(app, /b\.pricing_breakdown\?\.room_type/)
+})
