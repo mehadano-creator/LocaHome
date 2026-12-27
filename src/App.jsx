@@ -118,7 +118,7 @@ function calculateBookingPricing(listing,start,end,extraIndexes=[]) {
 
 function parseMapCoordinates(raw) {
   if(!raw||typeof raw!=='string')return null
-  const value=decodeURIComponent(raw.replace(/\+/g,' '))
+  let value=raw.replace(/\+/g,' ');try{value=decodeURIComponent(value)}catch{}
   const patterns=[
     /@(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/,
     /!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/,
