@@ -456,3 +456,20 @@
  #home .categories{padding-top:170px}
  #home[dir="rtl"] .search{left:50%!important;right:auto!important;transform:translateX(-50%)!important}
 }
+
+
+/* Interactive rental map with geolocated price pins */
+#home .lh-map-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(250px,.8fr);gap:14px;align-items:stretch}
+#home .lh-map-canvas{position:relative;overflow:hidden;border:1px solid var(--lh-border);border-radius:18px;background:#e8edf0;isolation:isolate}
+#home .lh-map-tiles{position:absolute;inset:0}
+#home .lh-map-tiles img{position:absolute;width:256px;height:256px;max-width:none;user-select:none}
+#home .lh-map-pins{position:absolute;inset:0;pointer-events:none}
+#home .lh-map-pin{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;border:2px solid #fff;border-radius:999px;background:#7c3aed;color:#fff;padding:6px 9px;box-shadow:0 3px 12px #17102055;font-size:10px;font-weight:800;white-space:nowrap;cursor:pointer}
+#home .lh-map-pin:after{content:"";position:absolute;left:50%;bottom:-6px;width:9px;height:9px;background:#7c3aed;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:translateX(-50%) rotate(45deg)}
+#home .lh-map-pin:hover{z-index:4;transform:translate(-50%,-110%) scale(1.06)}
+#home .lh-map-zoom{position:absolute;z-index:5;top:12px;right:12px;display:grid;gap:5px}
+#home .lh-map-zoom button{width:36px;height:36px;border:1px solid #ddd;border-radius:10px;background:#fff;color:#222;font-size:22px;box-shadow:0 2px 8px #0002}
+#home .lh-map-attribution{position:absolute;right:5px;bottom:4px;padding:2px 5px;border-radius:4px;background:#ffffffd9;color:#263238;font-size:9px}
+#home .lh-map-empty{padding:22px;border:1px dashed var(--lh-border);border-radius:14px}
+#home .lh-map-prices{max-height:410px;overflow:auto}
+@media(max-width:760px){#home .lh-map-layout{grid-template-columns:1fr}#home .lh-map-canvas{min-height:300px}#home .lh-map-prices{grid-template-columns:1fr;max-height:250px}}
