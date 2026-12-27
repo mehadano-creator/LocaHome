@@ -56,3 +56,17 @@ test('hotel booking requirements are validated and shared with the host', async 
   assert.match(app, /b\.guest_details\.full_name/)
   assert.match(app, /b\.guest_details\.phone/)
 })
+
+test('hotel room categories and inventory are part of host and guest booking flows', async () => {
+  const app = await read('../src/App.jsx')
+  const migration = await read('../supabase/migrations/20261227170000_hotel_room_inventory_and_capacity_booking.sql')
+  const styles = await read('../src/locahome-theme.css')
+  assert.match(app, /hotel_room_types/)
+  assert.match(app, /listingRoomTypes/)
+  assert.match(app, /selectedRoomTypeId/)
+  assert.match(app, /rooms_count:selectedRoomType\?bookingRooms:1/)
+  assert.match(migration, /create table if not exists public\.hotel_room_types/i)
+  assert.match(migration, /Not enough rooms available for these dates/)
+  assert.match(migration, /pg_advisory_xact_lock/)
+  assert.match(styles, /\.hotel-room-picker/)
+})
