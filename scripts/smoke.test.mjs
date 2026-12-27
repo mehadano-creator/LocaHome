@@ -81,3 +81,10 @@ test('hotel room availability lookup exposes only room inventory for published s
   assert.match(migration, /p_check_out/)
   assert.doesNotMatch(migration, /guest_id|guest_details|phone|email/i)
 })
+
+test('hotel inventory cannot be deleted or reduced below existing reservations', async () => {
+  const migration = await read('../supabase/migrations/20261227172000_protect_reserved_hotel_inventory.sql')
+  assert.match(migration, /on delete restrict/i)
+  assert.match(migration, /guard_hotel_room_inventory_update/)
+  assert.match(migration, /Room inventory cannot be reduced below already reserved rooms/)
+})
