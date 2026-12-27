@@ -49,7 +49,7 @@ async function attachListingImages(items) {
   })
 }
 
-function Brand({t=(key)=>key}){return <a className="brand" href="#home" aria-label="LocaHome by Adano Meh"><svg className="mark" viewBox="0 0 64 64" role="img" aria-label="LocaHome monogram"><defs><linearGradient id="lh-mark-gradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#d9a7ff"/><stop offset=".52" stopColor="#963cff"/><stop offset="1" stopColor="#5b16bd"/></linearGradient></defs><path d="M8 8h18v7H15v34h25v7H8z" fill="#fff"/><path d="M20 14h7v29h13v7H20z" fill="url(#lh-mark-gradient)"/><path d="M28 8h8l17 19h-9L28 13zM29 28l7-7 18 18-6 6z" fill="#fff"/><path d="M39 47 55 31v25h-7V47l-9 9z" fill="url(#lh-mark-gradient)"/></svg><span className="brand-copy"><span className="wordmark"><span>Loca</span><b>Home</b></span><small className="brand-signature">by Adano Meh</small></span></a>}
+function Brand({t=(key)=>key}){return <a className="brand" href="#home" aria-label="LocaHome by Adano Meh"><img className="mark" src="/locahome-mark.svg" alt="" width="46" height="46"/><span className="brand-copy"><span className="wordmark"><span>Loca</span><b>Home</b></span><small className="brand-signature">by Adano Meh</small></span></a>}
 
 export default function App(){
  const [language,setLanguage]=useState(()=>{try{return localStorage.getItem('locahome-language')||'fr'}catch{return 'fr'}})
