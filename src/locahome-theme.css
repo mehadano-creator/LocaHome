@@ -473,3 +473,12 @@
 #home .lh-map-empty{padding:22px;border:1px dashed var(--lh-border);border-radius:14px}
 #home .lh-map-prices{max-height:410px;overflow:auto}
 @media(max-width:760px){#home .lh-map-layout{grid-template-columns:1fr}#home .lh-map-canvas{min-height:300px}#home .lh-map-prices{grid-template-columns:1fr;max-height:250px}}
+
+
+#home .booking-extras{display:grid;gap:8px;margin:12px 0;padding:12px;border:1px solid var(--lh-border);border-radius:12px;background:var(--lh-surface)}
+#home .booking-extras>label{display:flex;align-items:center;gap:9px;font-size:12px}
+#home .booking-extras input{width:16px;height:16px;accent-color:#7c3aed}
+#home .price-breakdown{display:grid;gap:8px}
+#home .price-breakdown>span,#home .price-breakdown>strong{display:flex;justify-content:space-between;gap:12px;align-items:center}
+#home .price-breakdown>strong{padding-top:8px;border-top:1px solid var(--lh-border)}
+#home .price-breakdown small{line-height:1.5}
