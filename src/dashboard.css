@@ -56,3 +56,27 @@
 .space-dashboard .status{white-space:nowrap}
 @media(max-width:760px){.space-backdrop{padding:0;align-items:stretch}.space-dashboard{width:100%;max-width:none;max-height:100dvh;min-height:100dvh;border-radius:0!important;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.space-sidebar{padding:13px 14px 9px;border-right:0;border-bottom:1px solid #26334d;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.space-sidebar .brand{grid-column:1/-1;margin:0 0 4px 3px}.space-sidebar .brand .mark{width:29px;height:29px}.space-side-label,.space-sidebar-bottom{display:none}.space-side-link{justify-content:center;gap:5px;padding:8px 4px;font-size:9px;text-align:center;white-space:nowrap}.space-side-link i{font-size:14px;width:auto}.space-side-link span{margin-left:0}.space-main{padding:22px 15px 24px}.space-topline{padding-right:34px;display:block}.space-top-actions{margin-top:12px}.space-topline h2{font-size:23px}.space-user-card{margin:16px 0 12px;padding:13px}.space-stats{gap:7px;margin-bottom:20px}.space-stats>div{padding:11px 10px}.space-stats b{font-size:22px}.space-stats span{font-size:7px}.space-stats small{font-size:8px}.space-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.space-quick-grid>button{min-height:137px;padding:12px}.space-host-strip{align-items:flex-start;flex-direction:column}.space-host-strip .primary{width:100%}.space-footer-actions{justify-content:stretch}.space-footer-actions button{flex:1;font-size:9px;padding:10px 8px}.space-dashboard>.close{top:12px;right:12px}}
 @media(max-width:380px){.space-sidebar{grid-template-columns:repeat(4,minmax(0,1fr));padding-left:8px;padding-right:8px}.space-side-link{font-size:8px}.space-quick-grid b{font-size:11px}.space-quick-grid small{font-size:8px}}
+
+/* Welcome hero and finishing details inspired by the approved LocaHome dashboard concept */
+.space-welcome-banner{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;min-height:174px;overflow:hidden;margin:20px 0 18px;padding:24px 28px;border:1px solid #5140a4;border-radius:19px;background:radial-gradient(ellipse at 78% 48%,#6442d8 0,transparent 38%),linear-gradient(112deg,#101d3c 0%,#28206b 55%,#122d54 100%);box-shadow:inset 0 1px #ffffff18,0 12px 32px #080a1e55}
+.space-welcome-banner:before,.space-welcome-banner:after{content:"";position:absolute;z-index:-1;border:1px solid #a58bff44;border-radius:50%;transform:rotate(-24deg)}
+.space-welcome-banner:before{width:340px;height:230px;right:7%;top:-105px;box-shadow:0 0 0 22px #ffffff08,0 0 0 44px #ffffff06}
+.space-welcome-banner:after{width:210px;height:160px;right:20%;bottom:-125px;box-shadow:0 0 0 18px #ffffff08}
+.space-welcome-copy{max-width:570px;position:relative;z-index:1}
+.space-welcome-copy>span{font-size:8px;font-weight:900;letter-spacing:1.8px;color:#80e7d8}
+.space-welcome-copy h2{margin:8px 0 7px;color:#fff;font-size:clamp(22px,3vw,30px);letter-spacing:-.7px}
+.space-welcome-copy p{max-width:430px;margin:0;color:#d1d6f2;font-size:11px;line-height:1.6}
+.space-welcome-copy button{display:inline-flex;align-items:center;gap:15px;margin-top:15px;padding:10px 16px;border:0;border-radius:999px;background:linear-gradient(100deg,#7138ef,#4f26d2);color:#fff;font-size:10px;font-weight:800;box-shadow:0 8px 20px #08051e66;cursor:pointer}
+.space-welcome-copy button:hover{filter:brightness(1.13);transform:translateY(-1px)}
+.space-welcome-copy button b{font-size:15px}
+.space-welcome-art{position:relative;width:170px;height:130px;flex:0 0 170px;display:grid;place-items:center}
+.space-welcome-art .welcome-orbit{position:absolute;width:125px;height:125px;border:1px solid #a99bff99;border-radius:42% 58% 54% 46%;transform:rotate(30deg);box-shadow:0 0 0 13px #ffffff08,0 0 45px #a38bff44}
+.space-welcome-art .welcome-house{width:86px;height:86px;display:grid;place-items:center;border:1px solid #c9c2ff99;border-radius:27px;background:linear-gradient(145deg,#ffffff26,#ffffff09);color:#5ce3d3;font-size:65px;text-shadow:0 7px 25px #0008;transform:rotate(-7deg);backdrop-filter:blur(7px)}
+.space-welcome-art .welcome-spark{position:absolute;right:8px;top:5px;color:#8ff5e6;font-size:28px;text-shadow:0 0 18px #65e9db}
+.space-dashboard .space-user-card{margin-top:0}
+.space-sidebar .space-side-link{min-height:42px}
+.space-quick-grid>button{position:relative}
+.space-quick-grid>button:after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,#ffffff08,transparent 55%);pointer-events:none}
+.space-dashboard .space-security-note{background:linear-gradient(100deg,#0c343d,#12234a 70%,#29165a);border-color:#246d83}
+@media(max-width:760px){.space-welcome-banner{min-height:150px;margin:15px 0;padding:18px}.space-welcome-art{width:88px;height:100px;flex-basis:88px}.space-welcome-art .welcome-orbit{width:75px;height:75px}.space-welcome-art .welcome-house{width:55px;height:55px;border-radius:17px;font-size:43px}.space-welcome-art .welcome-spark{right:-2px;top:4px;font-size:19px}.space-welcome-copy h2{font-size:20px}.space-welcome-copy p{font-size:10px}.space-welcome-copy button{margin-top:11px}}
+@media(max-width:390px){.space-welcome-art{display:none}.space-welcome-copy{max-width:100%}}
