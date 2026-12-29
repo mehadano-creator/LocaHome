@@ -572,3 +572,14 @@
  #home .lh-home-map .lh-map-canvas{height:330px!important;min-height:300px;border-radius:20px}
  #home .lh-home-map .lh-map-empty-overlay{font-size:11px;padding:9px 12px}
 }
+
+
+/* Prevent the map section from covering the floating search card. */
+#home .hero{margin-bottom:58px}
+#home .lh-home-map{margin-top:0!important;padding-top:0!important;clear:both;position:relative;z-index:0}
+#home .hero .search{z-index:20}
+@media(max-width:760px){
+ #home .hero{margin-bottom:150px}
+ #home .lh-home-map{margin-top:0!important;padding-top:0!important}
+ #home .hero .search{z-index:20}
+}
