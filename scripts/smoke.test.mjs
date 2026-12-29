@@ -126,3 +126,18 @@ test('booking validates guest capacity and server recalculates final price', asy
   assert.match(migration, /seasonal_offer_ends_on date/i)
   assert.match(migration, /greatest\(1, coalesce\(new\.guests, 1\)\) > coalesce\(v_room\.max_guests, 1\) \* v_rooms/i)
 })
+
+
+test('approved host access is not downgraded by a stale host application and listing forms are clearly labelled', async () => {
+  const app = await read('../src/App.jsx')
+  assert.match(app, /setHostStatus\(current=>current==='approved'\?'approved':\(data\.status\|\|'pending'\)\)/)
+  assert.match(app, /hostStatus==='approved'\?'Créer une annonce':'Demande d’accès hôte'/)
+})
+
+test('hotel room categories validate unique names, positive inventory bounds, capacity and finite prices', async () => {
+  const app = await read('../src/App.jsx')
+  assert.match(app, /listingRoomTypes\.some\(room=>String\(room\.name\|\|'\'\)\.trim\(\)\.toLocaleLowerCase\('fr'\)===roomName\)/)
+  assert.match(app, /roomUnits>10000/)
+  assert.match(app, /roomGuests>30/)
+  assert.match(app, /Number\.isFinite\(roomPrice\)/)
+})
