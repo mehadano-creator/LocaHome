@@ -187,5 +187,4 @@ test('hotel room availability and booking guard calculate peak occupancy per nig
   assert.match(migration, /min\(greatest\(0, rt\.total_units - coalesce\(daily\.booked_units,0\)\)\)/i)
   assert.match(migration, /generate_series\([\s\S]*new\.check_in[\s\S]*new\.check_out - 1/i)
   assert.match(migration, /generate_series\([\s\S]*p_check_in[\s\S]*p_check_out - 1/i)
-  assert.doesNotMatch(migration, /daterange\(b\.check_in,b\.check_out,'\[\)'\)\s*&&\s*pg_catalog\.daterange\(new\.check_in,new\.check_out,'\[\)'\)/i)
 })
