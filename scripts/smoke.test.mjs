@@ -151,3 +151,14 @@ test('booking validates guest capacity and server recalculates final price', asy
   assert.match(migration, /seasonal_offer_ends_on date/i)
   assert.match(migration, /greatest\(1, coalesce\(new\.guests, 1\)\) > coalesce\(v_room\.max_guests, 1\) \* v_rooms/i)
 })
+
+test('listing editor does not open with empty room or seasonal data after a query error', async () => {
+  const app = await read('../src/App.jsx')
+  const start = app.indexOf('async function startEditListing(item){')
+  const end = app.indexOf('function updateListingMapUrl', start)
+  const loader = app.slice(start, end)
+  assert.match(loader, /roomResult\.error\|\|seasonResult\.error/)
+  assert.match(loader, /if\(roomResult\.error\|\|seasonResult\.error\)[\s\S]*return\}/)
+  assert.match(loader, /setListingRoomTypes\(roomRows\);setListingSeasonalRates\(seasonRows\)/)
+  assert.ok(loader.indexOf('roomResult.error') < loader.indexOf('setEditingListingId(item.id)'))
+})
