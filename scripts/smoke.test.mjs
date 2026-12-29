@@ -77,6 +77,17 @@ test('hotel room categories and inventory are part of host and guest booking flo
   assert.match(styles, /\.hotel-room-picker/)
 })
 
+test('listing photo upload preserves the existing cover until replacement photos are saved', async () => {
+  const app = await read('../src/App.jsx')
+  assert.match(app, /const uploadedPaths=\[\]/)
+  assert.match(app, /const insertedImageIds=\[\]/)
+  assert.match(app, /listing_images'\)\.delete\(\)\.in\('id',insertedImageIds\)/)
+  assert.match(app, /storage\.from\('listing-media'\)\.remove\(uploadedPaths\)/)
+  assert.match(app, /update\(\{is_cover:false\}\)\.eq\('listing_id',listingId\)/)
+  assert.match(app, /update\(\{is_cover:true\}\)\.eq\('listing_id',listingId\)\.eq\('storage_path',selectedPath\)/)
+  assert.match(app, /error:photoCountError/)
+})
+
 test('hotel room availability lookup exposes only room inventory for published stays', async () => {
   const app = await read('../src/App.jsx')
   const migration = await read('../supabase/migrations/20261227171000_public_hotel_room_availability.sql')
