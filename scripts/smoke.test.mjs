@@ -113,6 +113,14 @@ test('hotel search cards use the lowest active room rate and do not hide partial
   assert.match(app, /b\.pricing_breakdown\?\.room_type/)
 })
 
+test('seasonal rates require valid dates and bounded positive pricing', async () => {
+  const app = await read('../src/App.jsx')
+  assert.match(app, /!\['percent','fixed'\]\.includes\(d\.rate_type\)/)
+  assert.match(app, /Number\(d\.rate_value\)>500/)
+  assert.match(app, /d\.rate_type==='fixed'&&Number\(d\.rate_value\)<=0/)
+  assert.match(app, /\.test\(d\.start_date\)/)
+})
+
 test('seasonal room rates, VAT and city fees are managed and shown at booking', async () => {
   const app = await read('../src/App.jsx')
   const migration = await read('../supabase/migrations/20261227173000_seasonal_rates_taxes_and_city_fees.sql')
