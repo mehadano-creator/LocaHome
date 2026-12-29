@@ -537,3 +537,18 @@
 #home.dark-mode .host-dialog form small{color:#aab6c5!important;opacity:1}
 #home.dark-mode .host-dialog input::placeholder,
 #home.dark-mode .host-dialog textarea::placeholder{color:#a99abc!important;opacity:1}
+
+
+/* Homepage: one clean search surface floating over the Morocco map. */
+#home .lh-home-map{margin-top:-30px;padding-top:52px;position:relative;z-index:1}
+#home .lh-home-map>.lh-section-heading{display:none}
+#home .lh-home-map .lh-map-canvas{height:340px!important;min-height:280px;border-radius:22px;border-color:#e4def0;box-shadow:0 16px 42px rgba(35,18,58,.10)}
+#home .lh-home-map .lh-map-empty-overlay{position:absolute;inset:0;display:grid;place-items:center;padding:24px;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.2));color:#43365b;font-size:14px;font-weight:650;text-align:center;text-shadow:0 1px 2px #fff}
+#home .hero .search{z-index:5}
+@media(max-width:760px){
+ #home .lh-home-map{margin-top:-145px;padding-top:165px}
+ #home .lh-home-map .lh-map-canvas{height:330px!important;min-height:300px;border-radius:20px}
+ #home .hero .search{z-index:6}
+ #home .lh-home-map .lh-map-empty-overlay{font-size:13px}
+}
+#home.dark-mode .lh-home-map .lh-map-empty-overlay{background:linear-gradient(180deg,rgba(12,18,32,.08),rgba(12,18,32,.22));color:#f4efff;text-shadow:0 1px 3px #171020}
