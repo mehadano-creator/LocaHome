@@ -180,3 +180,11 @@ test('listing editor does not open with empty room or seasonal data after a quer
   assert.ok(loader.includes('setListingRoomTypes(roomRows);setListingSeasonalRates(seasonRows)'))
   assert.ok(loader.indexOf('roomResult.error') < loader.indexOf('setEditingListingId(item.id)'))
 })
+
+test('hotel room availability and booking guard calculate peak occupancy per night', async () => {
+  const migration = await read('../supabase/migrations/20261229183000_calculate_hotel_inventory_per_night.sql')
+  assert.match(migration, /max\(daily\.booked_units\)/i)
+  assert.match(migration, /min\(greatest\(0, rt\.total_units - coalesce\(daily\.booked_units,0\)\)\)/i)
+  assert.match(migration, /generate_series\([\s\S]*new\.check_in[\s\S]*new\.check_out - 1/i)
+  assert.match(migration, /generate_series\([\s\S]*p_check_in[\s\S]*p_check_out - 1/i)
+})
