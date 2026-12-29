@@ -180,3 +180,12 @@ test('listing editor does not open with empty room or seasonal data after a quer
   assert.ok(loader.includes('setListingRoomTypes(roomRows);setListingSeasonalRates(seasonRows)'))
   assert.ok(loader.indexOf('roomResult.error') < loader.indexOf('setEditingListingId(item.id)'))
 })
+
+test('hotel booking is blocked until room availability is confirmed for selected dates', async () => {
+  const app = await read('../src/App.jsx')
+  assert.match(app, /setRoomAvailabilityStatus\('loading'\)/)
+  assert.match(app, /setRoomAvailabilityStatus\('error'\)/)
+  assert.match(app, /roomAvailabilityStatus!=='ready'/)
+  assert.match(app, /if\(!availabilityRow\)/)
+  assert.match(app, /roomAvailabilityStatus!=="ready"/)
+})
