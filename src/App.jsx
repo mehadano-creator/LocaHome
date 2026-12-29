@@ -208,8 +208,7 @@ async function saveBilling(e){e.preventDefault();if(!supabase||!user)return;setB
   const {data:createdBooking,error}=await supabase.from('bookings').insert({
     listing_id:selectedListing.id,guest_id:user.id,host_id:selectedListing.host_id,
     check_in:bookingDates.start,check_out:bookingDates.end,guests:bookingGuests,room_type_id:selectedRoomType?.id||null,rooms_count:selectedRoomType?bookingRooms:1,guest_details:['hotel','riad'].includes(selectedListing.listing_type)?{...bookingDetails,email:user.email||null}:{} ,
-    total_price:pricing.total,currency:selectedListing.currency||'MAD',
-    pricing_breakdown:{nights:pricing.nights,rate_type:pricing.monthly?'monthly':'nightly',billing_units:pricing.billingUnits,unit_price:pricing.unitPrice,room_type:selectedRoomType?.name||null,rooms_count:selectedRoomType?bookingRooms:1,base_total:pricing.baseTotal,seasonal_rate_names:pricing.seasonalNames||[],seasonal_adjustment:pricing.seasonalAdjustment||0,discount_amount:pricing.discount,cleaning_fee:pricing.cleaningFee,selected_extras:pricing.services,extras_total:pricing.extrasTotal,vat_percent:pricing.vatPercent,vat_included:pricing.vatIncluded,vat_amount:pricing.vatAmount,city_tax_total:pricing.cityTax,city_fee_per_stay:pricing.cityFee,refundable_deposit:pricing.deposit,total:pricing.total}
+    pricing_breakdown:{selected_extras:pricing.services}
   }).select('id,listing_id,check_in,check_out,status').single()
   if(error){setBookingFeedback(error.message);setBookingBusy(false);return}
   if(createdBooking)setBookedRanges(current=>[...current,{listing_id:createdBooking.listing_id,start_date:createdBooking.check_in,end_date:createdBooking.check_out}])
