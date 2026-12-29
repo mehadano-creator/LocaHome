@@ -161,3 +161,11 @@ test('hotel room edits cannot deactivate or shrink inventory below future reserv
   assert.match(migration, /b\.guests > new\.max_guests \* b\.rooms_count/)
   assert.match(migration, /before update of total_units, active, max_guests/)
 })
+
+test('disabling a hotel room category also disables its linked seasonal rates', async () => {
+  const app = await read('../src/App.jsx')
+  const migration = await read('../supabase/migrations/20261229180000_protect_future_room_reservations_on_edit.sql')
+  assert.match(app, /if\(!active&&room\.id\)setListingSeasonalRates/)
+  assert.match(app, /rate\.room_type_id===room\.id\?\{\.\.\.rate,active:false\}:rate/)
+  assert.match(migration, /update public\.listing_seasonal_rates[\s\S]*set active = false[\s\S]*where room_type_id = old\.id/)
+})
