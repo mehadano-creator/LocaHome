@@ -168,13 +168,7 @@ export default function GlobalFeatures({supabase,user,hostStatus,isAdmin,listing
  useEffect(()=>{let active=true;if(!supabase){setOffers([]);return()=>{active=false}}supabase.from('seasonal_offers').select('id,title,discount_percent,starts_on,ends_on,listing_id').eq('active',true).lte('starts_on',new Date().toISOString().slice(0,10)).gte('ends_on',new Date().toISOString().slice(0,10)).then(({data})=>{if(active)setOffers(data||[])});return()=>{active=false}},[listings.length])
  const offerRows=offers.map(o=>({...o,listing:listings.find(l=>l.id===o.listing_id)})).filter(o=>o.listing)
  return <div className="lh-growth-hub">
-  <CityExplorer listings={listings} onChoose={onChooseCity} onSelectListing={onSelectListing} language={language}/>
   <PriceMap listings={listings} onSelect={onSelectListing} language={language}/>
-  {offerRows.length>0&&<section className="lh-feature-section"><div className="lh-section-heading"><small>{tr('OFFRES LIMITÉES',language)}</small><h2>{tr("Offres saisonnières",language)}</h2></div><div className="lh-offer-cards">{offerRows.map(o=><button key={o.id} onClick={()=>onSelectListing({...o.listing,seasonal_discount:Number(o.discount_percent),seasonal_offer_title:o.title,seasonal_offer_starts_on:o.starts_on,seasonal_offer_ends_on:o.ends_on})}><b>-{o.discount_percent}%</b><strong>{o.title}</strong><span>{o.listing.title} · {o.listing.city}</span><strong>{money(nightPrice(o.listing)*(1-Number(o.discount_percent)/100),o.listing.currency)}{priceUnit(o.listing)}</strong></button>)}</div></section>}
-  {user&&<>{hostStatus==='approved'&&<HostGrowthDashboard supabase={supabase} user={user} listings={listings} language={language}/>}<LoyaltyPanel supabase={supabase} user={user} language={language}/></>}
-  <BusinessPortal supabase={supabase} user={user} language={language}/>
-  {isAdmin&&<><AdminGrowthDashboard supabase={supabase} language={language}/><CouponAdmin supabase={supabase} language={language}/><BusinessInbox supabase={supabase} language={language}/></>}
   {selectedListing&&<FraudReport supabase={supabase} user={user} listing={selectedListing} language={language}/>}
-  <section className="lh-feature-section"><div className="lh-section-heading"><small>{tr("PRIX TRANSPARENTS",language)}</small><h2>{tr("Suivez les baisses de prix",language)}</h2><p>{tr("Enregistrez une alerte depuis chaque logement pour suivre votre budget.",language)}</p></div><div className="lh-alert-list">{listings.filter(x=>x.status==='published').slice(0,6).map(x=><article key={x.id}><b>{x.title}</b><span>{money(nightPrice(x),x.currency)}{priceUnit(x)}</span><PriceAlert supabase={supabase} user={user} listing={x} language={language}/></article>)}</div></section>
  </div>
 }
