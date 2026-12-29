@@ -63,6 +63,8 @@ test('hotel room categories and inventory are part of host and guest booking flo
   const styles = await read('../src/locahome-theme.css')
   assert.match(app, /hotel_room_types/)
   assert.match(app, /listingRoomTypes/)
+  assert.match(app, /Number\(x\.price_per_night\)<=0/)
+  assert.match(app, /room_count:\['hotel','riad'\]\.includes\(listingForm\.listing_type\)\?listingRoomTypes\.filter/)
   assert.match(app, /selectedRoomTypeId/)
   assert.match(app, /rooms_count:selectedRoomType\?bookingRooms:1/)
   assert.match(migration, /create table if not exists public\.hotel_room_types/i)
