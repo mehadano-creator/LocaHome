@@ -19,6 +19,13 @@ grant insert (
 
 grant update (status) on table public.bookings to authenticated;
 
+-- Authenticated RPCs that run with elevated privileges are not public endpoints.
+revoke all on function public.accept_my_cohost_invites() from public, anon;
+grant execute on function public.accept_my_cohost_invites() to authenticated;
+
+revoke all on function public.apply_coupon_to_booking(uuid, text) from public, anon;
+grant execute on function public.apply_coupon_to_booking(uuid, text) to authenticated;
+
 -- Even if a future grant is broadened, authenticated clients must start pending.
 drop policy if exists "bookings must start pending" on public.bookings;
 create policy "bookings must start pending"
