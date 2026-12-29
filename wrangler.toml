@@ -1,7 +1,1 @@
-name = "locahome"
-compatibility_date = "2026-12-26"
-
-[assets]
-directory = "./dist"
-not_found_handling = "single-page-application"
-# Cloudflare Pages-style SPA fallback enabled for the React app.
+name = "locahome"\nmain = "worker.js"\ncompatibility_date = "2026-12-26"\n\n[assets]\ndirectory = "./dist"\nbinding = "ASSETS"\nnot_found_handling = "single-page-application"\n
