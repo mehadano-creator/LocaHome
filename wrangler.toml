@@ -1,1 +1,8 @@
-name = "locahome"\nmain = "worker.js"\ncompatibility_date = "2026-12-26"\n\n[assets]\ndirectory = "./dist"\nbinding = "ASSETS"\nnot_found_handling = "single-page-application"\n
+name = "locahome"
+main = "worker.js"
+compatibility_date = "2026-12-26"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
