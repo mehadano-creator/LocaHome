@@ -1,4 +1,8 @@
 -- Harden onboarding records: users may submit documents, never self-approve.
+-- Identity verification is a one-time review per account; no duplicate dossiers.
+create unique index if not exists identity_verifications_one_per_user
+  on public.identity_verifications(user_id);
+
 -- Preserve existing rows and all existing account data.
 revoke all privileges on table public.identity_verifications from anon, authenticated;
 grant select on table public.identity_verifications to authenticated;
