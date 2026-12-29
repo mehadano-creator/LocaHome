@@ -17,6 +17,13 @@ begin
     raise exception 'Room category cannot be deactivated while future reservations are pending or accepted';
   end if;
 
+  if old.active and not new.active then
+    update public.listing_seasonal_rates
+       set active = false, updated_at = now()
+     where room_type_id = old.id
+       and active = true;
+  end if;
+
   if new.total_units < old.total_units and exists (
     with booked_by_day as (
       select stay_day::date as booking_day,
