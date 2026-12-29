@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase, publicSupabase } from './lib/supabase'
 import { BookingDisputes, BookingPass, BookingQrGate } from './PlatformTools'
-import { LocaHomePlus, SharedWishlistPreview } from './GlobalFeatures'
+import { LocaHomePlus } from './GlobalFeatures'
 import { ListingEngagement, BookingCalendarButton } from './ListingEngagement'
 import GlobalFeatures from './GlobalGrowthFeatures'
 
