@@ -513,3 +513,27 @@
 .hotel-room-editor,.hotel-room-picker{display:grid;gap:12px;padding:16px;border:1px solid var(--border,#ddd);border-radius:16px;margin:16px 0;background:var(--surface,#fff)}.hotel-room-editor h4,.hotel-room-picker h3{margin:0}.hotel-room-editor-row{display:grid;grid-template-columns:1fr auto;gap:6px;padding:10px;border:1px solid var(--border,#ddd);border-radius:12px}.hotel-room-editor-row span{color:var(--muted,#717171);font-size:.9rem}.hotel-room-editor-row label{grid-column:1/-1}.hotel-room-editor .profile-grid,.hotel-room-picker>div{display:grid;gap:10px}.hotel-room-picker select{width:100%}.hotel-room-picker p{margin:6px 0;color:var(--muted,#717171)}@media(max-width:600px){.hotel-room-editor-row{grid-template-columns:1fr}}
 
 .seasonal-rate-editor{background:var(--lh-panel,#f7f7f7)}.seasonal-rate-editor>p,.detail-note{color:var(--lh-muted,#717171);font-size:13px;line-height:1.55}.seasonal-rate-editor .hotel-room-editor-row{align-items:center}.seasonal-rate-editor .hotel-room-editor-row b{font-size:14px}.seasonal-rate-editor .hotel-room-editor-row label{display:flex;align-items:center;gap:8px}.seasonal-rate-editor input[type=checkbox]{width:17px;height:17px;accent-color:#7c3aed}.seasonal-rate-editor button{justify-self:start;max-width:100%}
+
+
+/* Host listing form: enforce readable contrast in light and dark themes. */
+#home:not(.dark-mode) .host-dialog{color:#172033;background:#fff}
+#home:not(.dark-mode) .host-dialog h2{color:#111827!important;opacity:1}
+#home:not(.dark-mode) .host-dialog>small{color:#6d28d9!important;opacity:1}
+#home:not(.dark-mode) .host-dialog form>label,
+#home:not(.dark-mode) .host-dialog form label{color:#344054!important;opacity:1}
+#home:not(.dark-mode) .host-dialog form small{color:#667085!important;opacity:1}
+#home:not(.dark-mode) .host-dialog input,
+#home:not(.dark-mode) .host-dialog select,
+#home:not(.dark-mode) .host-dialog textarea{background:#fff!important;color:#172033!important;border:1px solid #cbd5e1!important;opacity:1}
+#home:not(.dark-mode) .host-dialog input::placeholder,
+#home:not(.dark-mode) .host-dialog textarea::placeholder{color:#667085!important;opacity:1}
+#home:not(.dark-mode) .host-dialog select option{background:#fff;color:#172033}
+#home:not(.dark-mode) .host-dialog .message{background:#f3f0ff;color:#312e81;border-color:#ddd6fe}
+#home.dark-mode .host-dialog{color:#edf4f2}
+#home.dark-mode .host-dialog h2{color:#f8fafc!important;opacity:1}
+#home.dark-mode .host-dialog>small{color:#c4b5fd!important;opacity:1}
+#home.dark-mode .host-dialog form>label,
+#home.dark-mode .host-dialog form label{color:#e2e8f0!important;opacity:1}
+#home.dark-mode .host-dialog form small{color:#aab6c5!important;opacity:1}
+#home.dark-mode .host-dialog input::placeholder,
+#home.dark-mode .host-dialog textarea::placeholder{color:#a99abc!important;opacity:1}
