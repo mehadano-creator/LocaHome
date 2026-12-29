@@ -212,7 +212,7 @@ test('booking inserts cannot choose their own status or client-calculated price'
   assert.match(migration, /revoke all privileges on table public\.bookings from anon, authenticated/i)
   assert.match(migration, /grant insert\s*\([\s\S]*pricing_breakdown[\s\S]*\) on table public\.bookings to authenticated/i)
   assert.match(migration, /grant update\s*\(status\) on table public\.bookings to authenticated/i)
-  assert.match(migration, /as restrictive for insert to authenticated with check \(status = 'pending'/i)
+  assert.match(migration, /as restrictive\\s+for insert\\s+to authenticated\\s+with check \\(status = 'pending'/i)
   assert.match(migration, /revoke all on function public\.accept_my_cohost_invites\(\) from public, anon/i)
   assert.match(migration, /revoke all on function public\.apply_coupon_to_booking\(uuid, text\) from public, anon/i)
 })
