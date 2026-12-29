@@ -62,7 +62,7 @@ test('hotel room categories and inventory are part of host and guest booking flo
   const migration = await read('../supabase/migrations/20261227170000_hotel_room_inventory_and_capacity_booking.sql')
   const styles = await read('../src/locahome-theme.css')
   assert.match(app, /hotel_room_types/)
-  assert.match(app, /listingRoomTypes\\.some\\(room=>String\\(room\\.name/)
+  assert.match(app, /listingRoomTypes\.some\(room=>String\(room\.name/)
   assert.match(app, /selectedRoomTypeId/)
   assert.match(app, /rooms_count:selectedRoomType\?bookingRooms:1/)
   assert.match(migration, /create table if not exists public\.hotel_room_types/i)
