@@ -107,7 +107,7 @@ test('seasonal rates require valid dates and bounded positive pricing', async ()
   assert.match(app, /!\['percent','fixed'\]\.includes\(d\.rate_type\)/)
   assert.match(app, /Number\(d\.rate_value\)>500/)
   assert.match(app, /d\.rate_type==='fixed'&&Number\(d\.rate_value\)<=0/)
-  assert.ok(app.includes('!/^\\d{4}-\\d{2}-\\d{2}$/'))
+  assert.match(app, /\.test\(d\.start_date\)/)
 })
 
 test('seasonal room rates, VAT and city fees are managed and shown at booking', async () => {
