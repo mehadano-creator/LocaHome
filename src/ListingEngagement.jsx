@@ -16,7 +16,8 @@ export function ListingEngagement({ listing, listings = [], onOpen }) {
   }, [listing?.id])
   const recent = useMemo(() => recentIds.filter(id => id !== listing?.id).map(id => listings.find(x => x.id === id)).filter(Boolean).slice(0, 4), [recentIds, listings, listing?.id])
   async function share() {
-    const slug = String(listing.title || 'logement').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 70) || 'logement'\n    const url = window.location.origin + '/annonce/' + slug + '-' + encodeURIComponent(listing.id)
+    const slug = String(listing.title || 'logement').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 70) || 'logement'
+    const url = window.location.origin + '/annonce/' + slug + '-' + encodeURIComponent(listing.id)
     try {
       if (navigator.share) await navigator.share({ title: listing.title || 'Logement LocaHome', text: [listing.city, listing.country].filter(Boolean).join(', '), url })
       else { await navigator.clipboard.writeText(url); setShareMessage('Lien de l’annonce copié.') }
