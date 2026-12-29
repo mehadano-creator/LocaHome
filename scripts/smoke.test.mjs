@@ -188,3 +188,12 @@ test('hotel room availability and booking guard calculate peak occupancy per nig
   assert.match(migration, /generate_series\([\s\S]*new\.check_in[\s\S]*new\.check_out - 1/i)
   assert.match(migration, /generate_series\([\s\S]*p_check_in[\s\S]*p_check_out - 1/i)
 })
+
+
+test('hotel booking is blocked until room availability is confirmed for selected dates', async () => {
+  const app = await read('../src/App.jsx')
+  assert.match(app, /setRoomAvailabilityStatus\('loading'\)/)
+  assert.match(app, /setRoomAvailabilityStatus\('error'\)/)
+  assert.match(app, /roomAvailabilityStatus!=='ready'/)
+  assert.match(app, /if\(!availabilityRow\)/)
+})
