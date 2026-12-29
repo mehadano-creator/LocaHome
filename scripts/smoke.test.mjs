@@ -151,3 +151,13 @@ test('booking validates guest capacity and server recalculates final price', asy
   assert.match(migration, /seasonal_offer_ends_on date/i)
   assert.match(migration, /greatest\(1, coalesce\(new\.guests, 1\)\) > coalesce\(v_room\.max_guests, 1\) \* v_rooms/i)
 })
+
+test('hotel room edits cannot deactivate or shrink inventory below future reservations', async () => {
+  const migration = await read('../supabase/migrations/20261229180000_protect_future_room_reservations_on_edit.sql')
+  assert.match(migration, /old\.active and not new\.active/)
+  assert.match(migration, /b\.status in \('pending','accepted'\)/)
+  assert.match(migration, /generate_series\([\s\S]*b\.check_out - 1/)
+  assert.match(migration, /booked_units > new\.total_units/)
+  assert.match(migration, /b\.guests > new\.max_guests \* b\.rooms_count/)
+  assert.match(migration, /before update of total_units, active, max_guests/)
+})
