@@ -583,3 +583,22 @@
  #home .lh-home-map{margin-top:0!important;padding-top:0!important}
  #home .hero .search{z-index:20}
 }
+
+
+/* Final responsive and accessibility polish for the public homepage */
+#home .nav{min-width:0}
+#home .nav nav{flex-wrap:wrap;align-items:center}
+#home .actions{flex:0 0 auto;min-width:0}
+#home .actions button{white-space:nowrap}
+#home .hero .search{z-index:20}
+#home .lh-home-map{isolation:isolate}
+#home .lh-home-map :where(h2,p){max-width:100%}
+#home .lh-map-canvas{box-shadow:0 12px 34px #12062218}
+#home .lh-map-pin:focus-visible,#home .lh-map-zoom button:focus-visible{outline:3px solid #c99aff;outline-offset:3px}
+#home :where(button,a,input,select,textarea):focus-visible{outline:2px solid #a855f7;outline-offset:3px}
+#home .card img{display:block}
+#home .card .cover img{transition:transform .35s ease}
+#home .card:hover .cover img{transform:scale(1.035)}
+@media(max-width:900px){#home .nav{gap:12px;padding-inline:18px}#home .nav nav{gap:12px;font-size:11px}}
+@media(max-width:680px){#home .nav{padding-inline:12px}#home .actions{gap:5px}#home .actions button{padding:9px 11px;font-size:9px}#home .nav nav{display:none}}
+@media(prefers-reduced-motion:reduce){#home *,#home *:before,#home *:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
