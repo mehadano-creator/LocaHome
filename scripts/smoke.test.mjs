@@ -83,8 +83,8 @@ test('listing photo upload preserves the existing cover until replacement photos
   assert.match(app, /const insertedImageIds=\[\]/)
   assert.match(app, /listing_images'\)\.delete\(\)\.in\('id',insertedImageIds\)/)
   assert.match(app, /storage\.from\('listing-media'\)\.remove\(uploadedPaths\)/)
-  assert.match(app, /is_cover:false\)\.eq\('listing_id',listingId\)/)
-  assert.match(app, /is_cover:true\)\.eq\('listing_id',listingId\)\.eq\('storage_path',selectedPath\)/)
+  assert.match(app, /update\(\{is_cover:false\}\)\.eq\('listing_id',listingId\)/)
+  assert.match(app, /update\(\{is_cover:true\}\)\.eq\('listing_id',listingId\)\.eq\('storage_path',selectedPath\)/)
   assert.match(app, /error:photoCountError/)
 })
 
