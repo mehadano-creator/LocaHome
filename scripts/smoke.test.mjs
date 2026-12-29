@@ -169,3 +169,14 @@ test('disabling a hotel room category also disables its linked seasonal rates', 
   assert.match(app, /rate\.room_type_id===room\.id\?\{\.\.\.rate,active:false\}:rate/)
   assert.match(migration, /update public\.listing_seasonal_rates[\s\S]*set active = false[\s\S]*where room_type_id = old\.id/)
 })
+
+test('listing editor does not open with empty room or seasonal data after a query error', async () => {
+  const app = await read('../src/App.jsx')
+  const start = app.indexOf('async function startEditListing(item){')
+  const end = app.indexOf('function updateListingMapUrl', start)
+  const loader = app.slice(start, end)
+  assert.ok(loader.includes('roomResult.error||seasonResult.error'))
+  assert.ok(loader.includes('return}const roomRows=roomResult.data||[],seasonRows=seasonResult.data||[]'))
+  assert.ok(loader.includes('setListingRoomTypes(roomRows);setListingSeasonalRates(seasonRows)'))
+  assert.ok(loader.indexOf('roomResult.error') < loader.indexOf('setEditingListingId(item.id)'))
+})
