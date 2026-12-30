@@ -429,3 +429,11 @@
  #home .about-locahome-points b{margin:0}
  #home .about-locahome-points p{grid-column:2;margin-top:3px}
 }
+
+
+/* Unified map controls and direct listing-to-map navigation */
+#home .lh-map-tools{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;flex-wrap:wrap}
+#home .lh-map-tools button,#home .map-listing-action{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 12px;border:1px solid #dedbe5;border-radius:999px;background:#fff;color:#6d28d9;font-size:11px;font-weight:750;cursor:pointer}
+#home .lh-map-tools button:hover,#home .map-listing-action:hover{background:#7c3aed;border-color:#7c3aed;color:#fff}
+#home .map-listing-action{margin:10px 6px 0 0}
+@media(max-width:640px){#home .lh-map-heading{flex-direction:column;align-items:stretch}#home .lh-map-tools{width:100%}#home .lh-map-tools button{flex:1;min-width:0;padding:8px 7px;font-size:10px}#home .map-listing-action{width:100%;margin:10px 0 0}}
