@@ -11,12 +11,17 @@ test('date search accounts for pending and accepted bookings', async () => {
   assert.match(app, /setBookedRanges\(current=>\[\.\.\.current/)
 })
 
-test('Morocco map renders geolocated listing pins and zoom controls', async () => {
+test('interactive rental map renders published listing markers, zoom, location and fit controls', async () => {
   const features = await read('../src/GlobalGrowthFeatures.jsx')
-  const styles = await read('../src/locahome-theme.css')
-  assert.match(features, /lh-map-pin/)
-  assert.match(features, /tile\.openstreetmap\.org/)
-  assert.match(features, /setZoom/)
+  const map = await read('../src/MapSearch.jsx')
+  const styles = await read('../src/locahome-brand-system.css')
+  assert.match(features, /import MapSearch from '\.\/MapSearch'/)
+  assert.match(features, /listings\.filter\(item => item\.status === 'published'\)/)
+  assert.match(map, /tile\.openstreetmap\.org/)
+  assert.match(map, /L\.marker\(/)
+  assert.match(map, /fitBounds/)
+  assert.match(map, /getCurrentPosition/)
+  assert.match(map, /Voir tous les logements/)
   assert.match(styles, /\.lh-map-canvas/)
 })
 
