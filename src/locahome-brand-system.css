@@ -216,3 +216,15 @@
  #home .card-info{padding:8px}
 }
 @media(prefers-reduced-motion:reduce){#home *,#home *::before,#home *::after{transition:none!important;animation:none!important}}
+
+/* Profile: interests and rights */
+.profile-preferences,.profile-rights{margin:22px 0;padding:20px;border:1px solid var(--lh-border,#e5e5e5);border-radius:18px;background:var(--lh-surface,#fff)}
+.profile-section-heading h3{margin:5px 0 7px;font-size:20px}.profile-section-heading p,.profile-charter-note{color:var(--lh-muted,#717171);font-size:13px;line-height:1.65}
+.profile-interest-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.profile-interest-option{display:flex;align-items:center;gap:9px;padding:11px 12px;border:1px solid var(--lh-border,#ddd);border-radius:12px;font-size:13px;cursor:pointer}
+.profile-interest-option input{accent-color:#7c3aed;width:17px;height:17px;flex:none}
+.profile-rights-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:15px}
+.profile-rights-grid article{padding:15px;border-radius:14px;background:var(--lh-soft,#f7f7f7)}
+.profile-rights-grid h4{margin:0 0 9px}.profile-rights-grid ul{margin:0;padding-left:19px}.profile-rights-grid li{margin:7px 0;color:var(--lh-muted,#555);font-size:13px;line-height:1.55}
+.profile-charter-note{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--lh-border,#e5e5e5)}
+@media(max-width:560px){.profile-interest-grid,.profile-rights-grid{grid-template-columns:1fr}.profile-preferences,.profile-rights{padding:15px}}
