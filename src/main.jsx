@@ -5,4 +5,37 @@ import PwaInstallPrompt from './PwaInstallPrompt.jsx'
 import './styles.css'
 import './dashboard.css'
 import './locahome-theme.css'
-createRoot(document.getElementById('root')).render(<React.StrictMode><><App /><PwaInstallPrompt /></></React.StrictMode>)
+
+class AppErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props)
+    this.state = { error: null }
+  }
+  static getDerivedStateFromError(error) {
+    return { error }
+  }
+  componentDidCatch(error, info) {
+    console.error('LocaHome render error:', error, info)
+  }
+  render() {
+    if (this.state.error) {
+      return <main style={{minHeight:'100vh',display:'grid',placeItems:'center',padding:24,background:'#fff',color:'#111',fontFamily:'Inter, sans-serif'}}>
+        <section style={{width:'min(100%,680px)',padding:24,border:'1px solid #ddd',borderRadius:16}}>
+          <h1 style={{fontSize:22,margin:'0 0 12px'}}>LocaHome rencontre un problème</h1>
+          <p style={{color:'#717171'}}>Une erreur empêche l’application de s’afficher. Vos données ne sont pas supprimées.</p>
+          <pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',padding:12,background:'#f7f7f7',borderRadius:8,fontSize:12}}>{String(this.state.error?.stack || this.state.error)}</pre>
+          <button onClick={() => window.location.reload()} style={{background:'#7C3AED',color:'#fff',border:0,borderRadius:10,padding:'12px 18px',fontWeight:600}}>Recharger LocaHome</button>
+        </section>
+      </main>
+    }
+    return this.props.children
+  }
+}
+
+createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <AppErrorBoundary>
+      <><App /><PwaInstallPrompt /></>
+    </AppErrorBoundary>
+  </React.StrictMode>
+)
