@@ -234,3 +234,14 @@ test('Super Admin dashboard loads validation queues and platform oversight', asy
   assert.match(app, /admin-summary/)
   assert.match(app, /ESPACE SUPER ADMIN SÉCURISÉ/)
 })
+
+
+test('Super Admin has a dedicated publication approval case with explicit accept and reject actions', async () => {
+  const app = await read('../src/App.jsx')
+  assert.match(app, /admin-publications-case/)
+  assert.match(app, /Publications · Validation/)
+  assert.match(app, /Accepter et publier/)
+  assert.match(app, /reviewListing\(row\.id,'published'\)/)
+  assert.match(app, /reviewListing\(row\.id,'rejected'\)/)
+  assert.match(app, /listing_published/)
+})
