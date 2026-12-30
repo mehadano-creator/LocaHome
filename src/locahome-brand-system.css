@@ -311,7 +311,7 @@
 #home .lh-map-popup{display:flex;flex-direction:column;gap:6px;min-width:150px;padding:3px}
 #home .lh-map-popup strong{font-size:13px;color:#17131e}
 #home .lh-map-popup span{font-size:11px;color:#717171}
-#home .lh-map-popup b{font-size:12px;color:#6d28d9}
+#home .lh-map-popup b{font-size:12px;color:#6d28d9}\n#home .lh-map-popup .lh-map-rating{font-size:12px;color:#D97706;font-weight:800}
 #home .lh-map-popup button{margin-top:4px;border:0;border-radius:9px;padding:8px 10px;background:#7c3aed;color:#fff;font-size:11px;font-weight:700;cursor:pointer}
 #home .lh-map-legend{display:flex;justify-content:space-between;gap:10px;padding:10px 5px 2px;color:var(--lh-muted,#717171);font-size:10px}
 #home .lh-map-error,#home .lh-map-hint{padding:9px 10px;margin-top:8px;border-radius:10px;background:#fff4e5;color:#89550b;font-size:11px}
