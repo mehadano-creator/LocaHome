@@ -400,3 +400,32 @@
  #home.dark-mode .space-dashboard .space-sidebar>.space-side-link{color:#d6c6e8}
  #home.dark-mode .space-dashboard .space-sidebar>.space-side-link.active{background:#762bd0;color:#fff}
 }
+
+
+/* About LocaHome — concise brand story and useful footer navigation */
+#home .about-locahome{max-width:1320px;margin:42px auto 34px;padding:34px;border:1px solid #e8e5ec;border-radius:22px;background:linear-gradient(135deg,#faf7ff,#fff 62%);color:#111}
+#home .about-locahome-intro{max-width:790px}
+#home .about-locahome-intro>small{color:#7c3aed;font-size:10px;font-weight:900;letter-spacing:1.5px}
+#home .about-locahome-intro h2{margin:9px 0 10px;color:#111;font-size:clamp(22px,3vw,32px);line-height:1.15;letter-spacing:-.04em}
+#home .about-locahome-intro p{margin:0;color:#626262;font-size:14px;line-height:1.75}
+#home .about-locahome-points{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:25px}
+#home .about-locahome-points article{padding:17px;border:1px solid #e8e5ec;border-radius:15px;background:#fff}
+#home .about-locahome-points article>span{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:#f3e8ff;color:#7c3aed;font-size:10px;font-weight:900}
+#home .about-locahome-points b{display:block;margin-top:12px;color:#171717;font-size:13px}
+#home .about-locahome-points p{margin:6px 0 0;color:#717171;font-size:11px;line-height:1.6}
+#home .footer-links{display:flex;flex-wrap:wrap;gap:8px}
+#home .footer-links a{padding:8px 12px}
+#home.dark-mode .about-locahome{border-color:#333;background:linear-gradient(135deg,#21152e,#171717 65%);color:#f5f5f5}
+#home.dark-mode .about-locahome-intro h2{color:#fff}
+#home.dark-mode .about-locahome-intro p,#home.dark-mode .about-locahome-points p{color:#b8b8b8}
+#home.dark-mode .about-locahome-points article{border-color:#3b3048;background:#201a27}
+#home.dark-mode .about-locahome-points b{color:#fff}
+@media(max-width:760px){
+ #home .about-locahome{margin:28px 14px;padding:22px 17px;border-radius:17px}
+ #home .about-locahome-intro p{font-size:12px}
+ #home .about-locahome-points{grid-template-columns:1fr;gap:9px;margin-top:18px}
+ #home .about-locahome-points article{display:grid;grid-template-columns:30px 1fr;column-gap:10px;align-items:center;padding:12px}
+ #home .about-locahome-points article>span{grid-row:span 2}
+ #home .about-locahome-points b{margin:0}
+ #home .about-locahome-points p{grid-column:2;margin-top:3px}
+}
