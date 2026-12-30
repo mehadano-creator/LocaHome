@@ -231,4 +231,6 @@ test('Super Admin dashboard loads validation queues and platform oversight', asy
   assert.match(app, /from\('bookings'\)\.select\('id,status,check_in,check_out,total_price,currency,guests,created_at,listings\(title,city\)'\)/)
   assert.match(app, /updateSupportTicket\(row\.id,'resolved'\)/)
   assert.match(app, /updateBookingDispute\(row\.id,'resolved'\)/)
+  assert.match(app, /admin-summary/)
+  assert.match(app, /ESPACE SUPER ADMIN SÉCURISÉ/)
 })
