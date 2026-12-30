@@ -60,7 +60,7 @@ export default function MapSearch({listings=[],onSelectListing,formatPrice,focus
    if(!coords){if(index<items.length-1)await delay(100);continue}
    const [lat,lon]=coords
    const label=money(item,formatPrice)
-   const icon=L.divIcon({className:'lh-price-marker-wrap',html:'<span class="lh-price-marker">'+label.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span>',iconSize:null,iconAnchor:[0,0]})
+   const placeLabel=item.city||item.address||item.country||'LocaHome';const safe=(value)=>String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;').replace(/'/g,'&#39;');const icon=L.divIcon({className:'lh-price-marker-wrap',html:'<span class="lh-price-marker"><small>'+safe(placeLabel)+'</small><b>'+safe(label)+'</b></span>',iconSize:null,iconAnchor:[0,0]})
    const marker=L.marker([lat,lon],{icon,keyboard:true,title:(item.title||'Logement')+' · '+label});marker.listingId=String(item.id)
    const popup=document.createElement('div');popup.className='lh-map-popup'
    const title=document.createElement('strong');title.textContent=item.title||'Logement LocaHome';popup.appendChild(title)
