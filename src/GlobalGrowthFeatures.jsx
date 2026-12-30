@@ -47,9 +47,10 @@ function PriceMap({ supabase, listings, onSelect, language='fr' }) {
       })
     return()=>{active=false}
   },[supabase,listings.length])
-  const sourceListings=listings.length?listings:fallbackListings
-  const published=sourceListings.filter(item=>item.status==='published')
-  return <><MapSearch listings={published} onSelectListing={onSelect} language={language}/>{fallbackError&&!published.length&&<p className="lh-map-error">Impossible de charger les annonces : {fallbackError}</p>}</>
+  const published=listings.filter(item => item.status === 'published')
+  const fallbackPublished=fallbackListings.filter(item=>item.status==='published')
+  const mapListings=published.length?published:fallbackPublished
+  return <><MapSearch listings={mapListings} onSelectListing={onSelect} language={language}/>{fallbackError&&!mapListings.length&&<p className="lh-map-error">Impossible de charger les annonces : {fallbackError}</p>}</>
 }
 
 function PriceAlert({ supabase, user, listing, language='fr' }) {
