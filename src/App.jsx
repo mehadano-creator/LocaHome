@@ -4,7 +4,6 @@ import { BookingDisputes, BookingPass, BookingQrGate } from './PlatformTools'
 import { LocaHomePlus } from './GlobalFeatures'
 import { ListingEngagement, BookingCalendarButton } from './ListingEngagement'
 import GlobalFeatures from './GlobalGrowthFeatures'
-import MapSearch from './MapSearch'
 
 const categories = [['house','Appartements'],['house','Maisons'],['house','Villas'],['dashboard','Studios'],['bed','Étudiants'],['sparkles','Vacances'],['dashboard','Bureaux'],['house','Hôtels & riads']]
 const moroccanCities = ['Agadir','Al Hoceïma','Azrou','Béni Mellal','Berkane','Berrechid','Casablanca','Chefchaouen','Dakhla','El Jadida','Errachidia','Essaouira','Fès','Fnideq','Guelmim','Ifrane','Kenitra','Khémisset','Khouribga','Laâyoune','Larache','Marrakech','Meknès','Mohammedia','Nador','Ouarzazate','Oujda','Rabat','Safi','Salé','Sefrou','Settat','Sidi Ifni','Tanger','Tan-Tan','Taourirt','Taroudant','Taza','Tétouan','Tiznit'];
