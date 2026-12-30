@@ -323,3 +323,80 @@
 #home .profile-currency-field select{width:100%;min-height:48px;padding:11px 14px;border:1px solid var(--lh-border,#dedbe5);border-radius:12px;background:var(--lh-surface,#fff);color:var(--lh-text,#111);font:inherit;font-weight:600;outline:none}
 #home .profile-currency-field select:focus{border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,.12)}
 #home .profile-currency-field small{font-size:11px;font-weight:400;line-height:1.5;color:var(--lh-muted,#717171)}
+
+
+/* Account dashboard — align the light theme with the LocaHome white / violet identity */
+#home .space-dashboard{background:#fff!important;color:#111!important;border:1px solid #e5e5e5!important;box-shadow:0 28px 90px rgba(17,17,17,.20)!important}
+#home .space-dashboard .space-sidebar{background:#fafafa;border-right:1px solid #e5e5e5}
+#home .space-dashboard .space-sidebar .brand .wordmark{color:#111}
+#home .space-dashboard .space-side-label,#home .space-dashboard .space-topline>div>small,#home .space-dashboard .space-section-heading small,#home .space-dashboard .space-host-strip small{color:#7c3aed}
+#home .space-dashboard .space-side-link{color:#444}
+#home .space-dashboard .space-side-link i{color:#7c3aed}
+#home .space-dashboard .space-side-link:hover,#home .space-dashboard .space-side-link.active{background:#f3e8ff;border-color:#d8b4fe;color:#5b21b6;box-shadow:none}
+#home .space-dashboard .space-side-link:hover i,#home .space-dashboard .space-side-link.active i{color:#6d28d9}
+#home .space-dashboard .space-sidebar-bottom{border-color:#e5e5e5}
+#home .space-dashboard .space-main{background:#fff}
+#home .space-dashboard .space-topline h2,#home .space-dashboard .space-section-heading h3{color:#111}
+#home .space-dashboard .space-topline p{color:#717171}
+#home .space-dashboard .space-user-card{border-color:#e9d5ff;background:linear-gradient(110deg,#faf7ff,#fff 75%)}
+#home .space-dashboard .space-user-card b{color:#111}
+#home .space-dashboard .space-user-card small,#home .space-dashboard .space-user-card p{color:#717171}
+#home .space-dashboard .space-user-status{border-color:#e9d5ff;background:#f3e8ff;color:#6b21a8}
+#home .space-dashboard .space-stats>div{border-color:#e5e5e5;background:#fff;box-shadow:0 3px 12px rgba(17,17,17,.035)}
+#home .space-dashboard .space-stats span{color:#717171}
+#home .space-dashboard .space-stats b{color:#111}
+#home .space-dashboard .space-stats small{color:#717171}
+#home .space-dashboard .space-shortcut-count{border-color:#e9d5ff;background:#f3e8ff;color:#6b21a8}
+#home .space-dashboard .space-quick-grid>button{border-color:#e5e5e5;background:#fff;box-shadow:0 3px 12px rgba(17,17,17,.035)}
+#home .space-dashboard .space-quick-grid>button:hover{border-color:#c4a5fd;box-shadow:0 10px 24px rgba(124,58,237,.10)}
+#home .space-dashboard .space-quick-grid b{color:#111}
+#home .space-dashboard .space-quick-grid small{color:#717171}
+#home .space-dashboard .space-quick-grid span{color:#6d28d9}
+#home .space-dashboard .space-quick-grid .quick-violet{background:#f3e8ff;color:#7c3aed}
+#home .space-dashboard .space-quick-grid .quick-blue{background:#eff6ff;color:#2563eb}
+#home .space-dashboard .space-quick-grid .quick-teal{background:#ecfdf5;color:#0f766e}
+#home .space-dashboard .space-quick-grid .quick-pink{background:#fdf2f8;color:#be185d}
+#home .space-dashboard .space-quick-grid .quick-cyan{background:#ecfeff;color:#0e7490}
+#home .space-dashboard .space-quick-grid .quick-amber{background:#fffbeb;color:#b45309}
+#home .space-dashboard .space-host-strip{border-color:#e9d5ff;background:linear-gradient(110deg,#faf7ff,#f5f3ff)}
+#home .space-dashboard .space-host-strip h3{color:#111}
+#home .space-dashboard .space-host-strip p{color:#717171}
+#home .space-dashboard .space-host-strip .primary{background:#7c3aed;color:#fff}
+#home .space-dashboard .space-security-note{border-color:#e9d5ff;background:#faf7ff}
+#home .space-dashboard .space-security-note b{color:#4c1d95}
+#home .space-dashboard .space-security-note small{color:#717171}
+#home .space-dashboard .close{background:#fff;color:#333;border-color:#e5e5e5}
+#home .space-dashboard .outline{background:#fff;color:#333;border-color:#ddd}
+#home .space-dashboard .outline:hover{border-color:#7c3aed;color:#6d28d9}
+#home .space-dashboard .primary{background:#7c3aed;border-color:#7c3aed;color:#fff}
+@media(max-width:760px){
+ #home .space-dashboard .space-sidebar{background:rgba(250,250,250,.97);border-top:1px solid #e5e5e5}
+ #home .space-dashboard .space-sidebar>.space-side-link{color:#555}
+ #home .space-dashboard .space-sidebar>.space-side-link.active{background:#f3e8ff;color:#6d28d9}
+}
+
+/* Preserve a coordinated dark violet dashboard when dark mode is selected */
+#home.dark-mode .space-dashboard{background:#10051f!important;color:#f5f5f5!important;border-color:#4d2877!important}
+#home.dark-mode .space-dashboard .space-sidebar{background:linear-gradient(180deg,#1b0834,#130724 72%,#200b3a);border-color:#42205f}
+#home.dark-mode .space-dashboard .space-main{background:radial-gradient(ellipse at 88% 0%,#3a126044,transparent 34%),linear-gradient(145deg,#160827,#10051e 72%,#1a0830)}
+#home.dark-mode .space-dashboard .space-topline h2,#home.dark-mode .space-dashboard .space-section-heading h3{color:#fff}
+#home.dark-mode .space-dashboard .space-topline p{color:#c0aecf}
+#home.dark-mode .space-dashboard .space-user-card{border-color:#4c2a68;background:linear-gradient(105deg,#281044,#1b0b30 72%,#2c1050)}
+#home.dark-mode .space-dashboard .space-user-card b{color:#fff}
+#home.dark-mode .space-dashboard .space-user-card small,#home.dark-mode .space-dashboard .space-user-card p{color:#c6b3d9}
+#home.dark-mode .space-dashboard .space-stats>div,#home.dark-mode .space-dashboard .space-quick-grid>button{border-color:#482661;background:linear-gradient(145deg,#291242,#1b0b2d)}
+#home.dark-mode .space-dashboard .space-stats b,#home.dark-mode .space-dashboard .space-quick-grid b{color:#fff}
+#home.dark-mode .space-dashboard .space-stats span,#home.dark-mode .space-dashboard .space-stats small,#home.dark-mode .space-dashboard .space-quick-grid small{color:#c0adcf}
+#home.dark-mode .space-dashboard .space-host-strip{border-color:#4c2a68;background:linear-gradient(105deg,#281044,#1b0b30 72%,#2c1050)}
+#home.dark-mode .space-dashboard .space-host-strip h3{color:#fff}
+#home.dark-mode .space-dashboard .space-host-strip p{color:#c6b3d9}
+#home.dark-mode .space-dashboard .space-security-note{border-color:#543078;background:linear-gradient(100deg,#28113e,#1c0b30)}
+#home.dark-mode .space-dashboard .space-security-note b{color:#f4eaff}
+#home.dark-mode .space-dashboard .space-security-note small{color:#c2aed3}
+#home.dark-mode .space-dashboard .close{background:#2b1245;color:#fff;border-color:#67408b}
+#home.dark-mode .space-dashboard .outline{background:#2b1245;color:#eee;border-color:#67408b}
+@media(max-width:760px){
+ #home.dark-mode .space-dashboard .space-sidebar{background:rgba(25,7,45,.98);border-color:#59317a}
+ #home.dark-mode .space-dashboard .space-sidebar>.space-side-link{color:#d6c6e8}
+ #home.dark-mode .space-dashboard .space-sidebar>.space-side-link.active{background:#762bd0;color:#fff}
+}
