@@ -5,6 +5,7 @@ import PwaInstallPrompt from './PwaInstallPrompt.jsx'
 import './styles.css'
 import './dashboard.css'
 import './locahome-theme.css'
+import './locahome-brand-system.css'
 
 class AppErrorBoundary extends React.Component {
   constructor(props) {
