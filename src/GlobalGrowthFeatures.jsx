@@ -31,9 +31,25 @@ function CityExplorer({ listings, onChoose, onSelectListing, language='fr' }) {
   return <section className="lh-feature-section"><div className="lh-section-heading"><small>{tr('EXPLOREZ LE MAROC',language)}</small><h2>{tr('Destinations populaires',language)}</h2><p>{tr('Découvrez les logements disponibles par ville.',language)}</p></div><div className="lh-city-grid">{cities.map(city=><button key={city.city} className="lh-city-card" onClick={()=>{setActiveCity(city.city);const slug=city.city.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');window.history.pushState({locahomeCity:city.city},'', '/villes/'+slug+'/');document.title='Location à '+city.city+' | LocaHome';const meta=document.querySelector('meta[name="description"]');if(meta)meta.content='Découvrez les logements à louer à '+city.city+' avec LocaHome.';onChoose(city.city)}} style={{backgroundImage:city.image?'linear-gradient(0deg,rgba(9,20,32,.78),rgba(9,20,32,.05)),url('+city.image+')':undefined}}><b>{city.city}</b><span>{city.count} logement(s) · {city.min<Infinity?'Dès '+money(city.min):tr('Prix sur demande',language)}</span></button>)}</div>{activeCity&&<div className="lh-city-landing"><div><small>{tr('GUIDE DE DESTINATION',language)}</small><h3>{activeCity}</h3><p>{listings.filter(x=>x.status==='published'&&x.city?.toLowerCase()===activeCity.toLowerCase()).length} logements disponibles à explorer dans cette destination.</p></div><div className="lh-city-stays">{listings.filter(x=>x.status==='published'&&x.city?.toLowerCase()===activeCity.toLowerCase()).slice(0,4).map(x=><button key={x.id} onClick={()=>onSelectListing(x)}><b>{x.title}</b><span>{money(nightPrice(x),x.currency)}{priceUnit(x)}</span></button>)}</div><button className="outline" onClick={()=>{setActiveCity('');window.history.pushState({},'', '/');document.title='LocaHome — Contrôlez votre séjour';const meta=document.querySelector('meta[name="description"]');if(meta)meta.content='LocaHome — trouvez votre prochain logement partout dans le monde.'}}>{tr('Fermer le guide',language)}</button></div>}</section>
 }
 
-function PriceMap({ listings, onSelect, language='fr' }) {
-  const published = listings.filter(item => item.status === 'published')
-  return <MapSearch listings={published} onSelectListing={onSelect} language={language}/>
+function PriceMap({ supabase, listings, onSelect, language='fr' }) {
+  const [fallbackListings,setFallbackListings]=useState([])
+  const [fallbackError,setFallbackError]=useState('')
+  useEffect(()=>{
+    if(listings.length){setFallbackListings([]);setFallbackError('');return}
+    if(!supabase)return
+    let active=true
+    supabase.from('listings').select('*').eq('status','published').order('created_at',{ascending:false}).limit(100)
+      .then(({data,error})=>{
+        if(!active)return
+        if(error){setFallbackError(error.message);return}
+        setFallbackListings(data||[])
+        setFallbackError('')
+      })
+    return()=>{active=false}
+  },[supabase,listings.length])
+  const sourceListings=listings.length?listings:fallbackListings
+  const published=sourceListings.filter(item=>item.status==='published')
+  return <><MapSearch listings={published} onSelectListing={onSelect} language={language}/>{fallbackError&&!published.length&&<p className="lh-map-error">Impossible de charger les annonces : {fallbackError}</p>}</>
 }
 
 function PriceAlert({ supabase, user, listing, language='fr' }) {
@@ -129,7 +145,7 @@ export default function GlobalFeatures({supabase,user,hostStatus,isAdmin,listing
  useEffect(()=>{let active=true;if(!supabase){setOffers([]);return()=>{active=false}}supabase.from('seasonal_offers').select('id,title,discount_percent,starts_on,ends_on,listing_id').eq('active',true).lte('starts_on',new Date().toISOString().slice(0,10)).gte('ends_on',new Date().toISOString().slice(0,10)).then(({data})=>{if(active)setOffers(data||[])});return()=>{active=false}},[listings.length])
  const offerRows=offers.map(o=>({...o,listing:listings.find(l=>l.id===o.listing_id)})).filter(o=>o.listing)
  return <div className="lh-growth-hub">
-  <PriceMap listings={listings} onSelect={onSelectListing} language={language}/>
+  <PriceMap supabase={supabase} listings={listings} onSelect={onSelectListing} language={language}/>
   {selectedListing&&<FraudReport supabase={supabase} user={user} listing={selectedListing} language={language}/>}
  </div>
 }
