@@ -285,7 +285,7 @@ test('WhatsApp account linking uses an authenticated OTP flow without exposing p
   assert.match(functionSource, /auth\/v1\/user/)
   assert.match(functionSource, /HMAC/)
   assert.match(functionSource, /15 \* 60 \* 1000/)
-  assert.match(webhook, /LOCAHOME\\\\s\+LINK/)
+  assert.match(webhook, /LOCAHOME\\s\+LINK/)
   assert.match(webhook, /consume_whatsapp_link_code/)
   assert.match(migration, /enable row level security/i)
   assert.match(migration, /revoke all[\\s\\S]*authenticated/i)
