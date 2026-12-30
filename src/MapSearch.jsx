@@ -72,5 +72,14 @@ export default function MapSearch({listings=[],onSelectListing,formatPrice,focus
   if(bounds.length===1)map.setView(bounds[0],13)
   else if(bounds.length>1)map.fitBounds(L.latLngBounds(bounds).pad(0.15),{maxZoom:13})
  }
- undefined
+ return <div className="lh-map-shell" id="locahome-map">
+  <div className="lh-map-heading"><div><b>{t.title}</b><small>{locatedCount} {t.shown} · {listings.length} annonce(s) publiée(s)</small></div>
+   <div className="lh-map-tools"><button type="button" onClick={fitAll}>{t.all}</button><button type="button" onClick={locateMe}>{t.me}</button></div>
+  </div>
+  <div className="lh-map-canvas" ref={mapElement} role="application" aria-label={t.title}/>
+  {mapError&&<div className="lh-map-error">{mapError}</div>}
+  {!mapError&&listings.length>0&&locatedCount===0&&<div className="lh-map-hint">{t.loading} {t.hint}</div>}
+  {!listings.length&&<div className="lh-map-hint">{t.none}</div>}
+  <div className="lh-map-legend"><span>{t.legend}</span><span>{t.explore}</span></div>
+ </div>
 }
