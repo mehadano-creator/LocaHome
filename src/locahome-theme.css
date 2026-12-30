@@ -610,7 +610,7 @@
 #home .brand .wordmark,#home .brand .wordmark b{color:#111}
 #home .brand .wordmark b{color:#7C3AED}
 #home .brand .brand-signature,#home .brand small{color:#717171}
-#home .brand .mark{background:#fff;border:1px solid #eee;box-shadow:0 2px 8px #0000000a}
+#home .brand .mark{background:linear-gradient(145deg,#241044,#111111);border:1px solid #333;box-shadow:0 2px 8px #00000020}
 #home .nav nav{color:#555}
 #home .nav nav .active,#home .nav nav a:hover{color:#7C3AED}
 #home .outline,#home .theme-toggle{background:#fff;color:#111;border:1px solid #DDDDDD}
@@ -728,7 +728,7 @@
 #home.dark-mode .space-listing-panel,#home.dark-mode .space-booking-panel{background:#1d1d1d;border-color:#3d3d3d}
 #home.dark-mode :where(button,a):focus-visible{outline-color:#B69CFF}
 #home :where(button,a):focus-visible{outline:2px solid #7C3AED;outline-offset:3px}
-@media(max-width:680px){#home .nav{gap:8px;padding:0 14px}#home .actions{gap:6px}#home .actions button{padding:10px 12px;font-size:10px}#home .search{z-index:4}#home .hero{margin-bottom:0}#home .categories{padding-top:150px}}
+@media(max-width:680px){#home .nav{gap:8px;padding:0 14px}#home .actions{gap:6px}#home .actions button{padding:10px 12px;font-size:10px}#home .search{z-index:8}#home .hero{margin-bottom:0}}
 
 
 /* Light-mode account workspace surfaces */
