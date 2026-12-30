@@ -272,3 +272,22 @@ test('render failures show a recovery screen instead of a blank application', as
   assert.match(main, /Recharger LocaHome/)
   assert.match(main, /<AppErrorBoundary>/)
 })
+
+
+test('WhatsApp account linking uses an authenticated OTP flow without exposing private link tables', async () => {
+  const app = await read('../src/App.jsx')
+  const functionSource = await read('../supabase/functions/whatsapp-account-link/index.ts')
+  const webhook = await read('../supabase/functions/whatsapp-webhook/index.ts')
+  const migration = await read('../supabase/migrations/20261230120000_whatsapp_account_linking.sql')
+  assert.match(app, /whatsapp-account-link/)
+  assert.match(app, /Générer mon code WhatsApp/)
+  assert.match(app, /Ouvrir WhatsApp et envoyer le code/)
+  assert.match(functionSource, /auth\/v1\/user/)
+  assert.match(functionSource, /HMAC/)
+  assert.match(functionSource, /15 \* 60 \* 1000/)
+  assert.match(webhook, /LOCAHOME\\s\+LINK/)
+  assert.match(webhook, /consume_whatsapp_link_code/)
+  assert.match(migration, /enable row level security/i)
+  assert.match(migration, /revoke all[\s\S]*authenticated/i)
+  assert.match(migration, /grant execute[\s\S]*service_role/i)
+})
