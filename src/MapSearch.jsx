@@ -13,7 +13,7 @@ function loadLeaflet(){
  }
  return leafletPromise
 }
-const money=(listing)=>{const value=listing.price_per_night??listing.price_per_month;const currency=listing.currency||'MAD';if(value===null||value===undefined||value==='')return 'Prix sur demande';try{return new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(Number(value))+' '+currency}catch{return value+' '+currency}}
+const money=(listing,formatPrice)=>{const value=listing.price_per_night??listing.price_per_month;const currency=listing.currency||'MAD';if(value===null||value===undefined||value==='')return 'Prix sur demande';return formatPrice?formatPrice(value,currency):new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(Number(value))+' '+currency}
 const delay=(ms)=>new Promise(resolve=>setTimeout(resolve,ms))
 async function resolveCoordinates(listing){
  const lat=Number(listing.latitude),lon=Number(listing.longitude)
@@ -24,7 +24,7 @@ async function resolveCoordinates(listing){
  try{const saved=localStorage.getItem(key);if(saved){const p=JSON.parse(saved);if(Number.isFinite(p.lat)&&Number.isFinite(p.lon))return [p.lat,p.lon]}}catch{}
  try{const url='https://photon.komoot.io/api/?limit=1&lang=en&q='+encodeURIComponent(query);const response=await fetch(url);if(!response.ok)return null;const json=await response.json();const coordinates=json?.features?.[0]?.geometry?.coordinates;if(!coordinates)return null;const result=[Number(coordinates[1]),Number(coordinates[0])];try{localStorage.setItem(key,JSON.stringify({lat:result[0],lon:result[1]}))}catch{}return result}catch{return null}
 }
-export default function MapSearch({listings=[],onSelectListing}){
+export default function MapSearch({listings=[],onSelectListing,formatPrice}){
  const mapElement=useRef(null),mapRef=useRef(null),markersRef=useRef(null),[mapError,setMapError]=useState(''),[locatedCount,setLocatedCount]=useState(0)
  useEffect(()=>{
   let cancelled=false
@@ -34,13 +34,13 @@ export default function MapSearch({listings=[],onSelectListing}){
    mapRef.current=map
    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map)
    markersRef.current=L.featureGroup().addTo(map)
-   await refreshMarkers(L,map,listings,cancelled)
+   await refreshMarkers(L,map,listings,cancelled,formatPrice)
    setTimeout(()=>map.invalidateSize(),120)
   }).catch(error=>{if(!cancelled)setMapError(error.message||'Erreur de chargement de la carte.')})
   return()=>{cancelled=true;if(mapRef.current){mapRef.current.remove();mapRef.current=null;markersRef.current=null}}
  },[])
- useEffect(()=>{let cancelled=false;const map=mapRef.current;if(!map||!window.L)return;refreshMarkers(window.L,map,listings,cancelled);return()=>{cancelled=true}},[listings])
- async function refreshMarkers(L,map,items,cancelled){
+ useEffect(()=>{let cancelled=false;const map=mapRef.current;if(!map||!window.L)return;refreshMarkers(window.L,map,listings,cancelled,formatPrice);return()=>{cancelled=true}},[listings,formatPrice])
+ async function refreshMarkers(L,map,items,cancelled,formatPrice){
   const group=markersRef.current;if(!group)return
   group.clearLayers();setLocatedCount(0);setMapError('')
   const bounds=[]
@@ -51,7 +51,7 @@ export default function MapSearch({listings=[],onSelectListing}){
    if(cancelled)return
    if(!coords){if(index<items.length-1)await delay(100);continue}
    const [lat,lon]=coords
-   const label=money(item)
+   const label=money(item,formatPrice)
    const icon=L.divIcon({className:'lh-price-marker-wrap',html:'<span class="lh-price-marker">'+label.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span>',iconSize:null,iconAnchor:[0,0]})
    const marker=L.marker([lat,lon],{icon,keyboard:true,title:(item.title||'Logement')+' · '+label})
    const popup=document.createElement('div');popup.className='lh-map-popup'
