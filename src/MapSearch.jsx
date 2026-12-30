@@ -15,6 +15,30 @@ function loadLeaflet(){
 }
 const money=(listing,formatPrice)=>{const value=listing.price_per_night??listing.price_per_month;const currency=listing.currency||'MAD';if(value===null||value===undefined||value==='')return 'Prix sur demande';return formatPrice?formatPrice(value,currency):new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(Number(value))+' '+currency}
 const delay=(ms)=>new Promise(resolve=>setTimeout(resolve,ms))
+const cityIcons={
+ 'casablanca':'🏙️','الدار البيضاء':'🏙️','casa':'🏙️',
+ 'rabat':'🏛️','الرباط':'🏛️',
+ 'marrakech':'🕌','مراكش':'🕌',
+ 'tangier':'⚓','tanger':'⚓','طنجة':'⚓',
+ 'agadir':'🌴','أكادير':'🌴',
+ 'fes':'🧿','fez':'🧿','فاس':'🧿',
+ 'meknes':'🏰','مكناس':'🏰',
+ 'tetouan':'⛰️','تطوان':'⛰️',
+ 'essaouira':'🌊','الصويرة':'🌊',
+ 'oujda':'🌿','وجدة':'🌿',
+ 'kenitra':'🌳','القنيطرة':'🌳',
+ ' el jadida':'⛵','el jadida':'⛵','الجديدة':'⛵',
+ 'chefchaouen':'💠','شفشاون':'💠',
+ 'beni mellal':'🌄','بني ملال':'🌄',
+ 'nador':'🌅','الناظور':'🌅',
+ 'laayoune':'☀️','العيون':'☀️',
+ 'dakhla':'🏄','الداخلة':'🏄'
+}
+const cityIcon=(city='')=>cityIcons[String(city).trim().toLowerCase()]||'📍'
+const listingRating=(item)=>{
+ const value=Number(item.average_rating??item.avg_rating??item.rating??item.review_rating)
+ return Number.isFinite(value)&&value>0?value:null
+}
 async function resolveCoordinates(listing){
  const lat=Number(listing.latitude),lon=Number(listing.longitude)
  if(Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180&&(listing.latitude!==null&&listing.latitude!==''&&listing.longitude!==null&&listing.longitude!==''))return [lat,lon]
@@ -61,15 +85,16 @@ export default function MapSearch({listings=[],onSelectListing,formatPrice,focus
    const [lat,lon]=coords
    const label=money(item,formatPrice)
    const placeLabel=item.city||item.address||item.country||'LocaHome';const safe=(value)=>String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;').replace(/'/g,'&#39;');const icon=L.divIcon({className:'lh-price-marker-wrap',html:'<span class="lh-price-marker"><small>'+safe(placeLabel)+'</small><b>'+safe(label)+'</b></span>',iconSize:null,iconAnchor:[0,0]})
-   const marker=L.marker([lat,lon],{icon,keyboard:true,title:(item.title||'Logement')+' · '+label});marker.listingId=String(item.id)
+   const marker=L.marker([markerLat,markerLon],{icon,keyboard:true,title:(item.title||'Logement')+' · '+label});marker.listingId=String(item.id)
    const popup=document.createElement('div');popup.className='lh-map-popup'
    const title=document.createElement('strong');title.textContent=item.title||'Logement LocaHome';popup.appendChild(title)
    const place=document.createElement('span');place.textContent=[item.city,item.country].filter(Boolean).join(', ');popup.appendChild(place)
    const price=document.createElement('b');price.textContent=label+(item.price_per_night?' / nuit':item.price_per_month?' / mois':'');popup.appendChild(price)
+   const ratingValue=listingRating(item);const ratingLine=document.createElement('span');ratingLine.className='lh-map-rating';ratingLine.textContent=ratingValue?'★'.repeat(Math.round(ratingValue))+'☆'.repeat(5-Math.round(ratingValue))+' '+ratingValue.toFixed(1):'☆ ☆ ☆ ☆ ☆';popup.appendChild(ratingLine)
    const approximate=!(item.latitude!==null&&item.latitude!==''&&item.longitude!==null&&item.longitude!=='');if(approximate){const note=document.createElement('small');note.textContent=t.approx;popup.appendChild(note)}
    const open=document.createElement('button');open.type='button';open.textContent=t.open;open.addEventListener('click',()=>onSelectListing?.(item));popup.appendChild(open)
    marker.bindPopup(popup,{closeButton:true,autoPan:true}).addTo(group);marker.on('click',()=>{});
-   bounds.push([lat,lon]);setLocatedCount(bounds.length)
+   bounds.push([markerLat,markerLon]);setLocatedCount(bounds.length)
    await delay(80)
   }
   if(bounds.length===1)map.setView(bounds[0],13)
