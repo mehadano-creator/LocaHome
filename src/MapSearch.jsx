@@ -76,6 +76,7 @@ export default function MapSearch({listings=[],onSelectListing,formatPrice,focus
   const group=markersRef.current;if(!group)return
   group.clearLayers();setLocatedCount(0);setMapError('')
   const bounds=[]
+  const placedPoints=[]
   for(let index=0;index<items.length;index++){
    if(cancelled)return
    const item=items[index]
