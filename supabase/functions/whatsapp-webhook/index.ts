@@ -221,7 +221,7 @@ Deno.serve(async (req: Request) => {
         let reply = "";
         let finalStatus = "sent";
         try {
-          const linkCommand = incomingText.match(/^LOCAHOME\\s+LINK\\s+(\\d{6})$/i);
+          const linkCommand = incomingText.match(/^LOCAHOME\s+LINK\s+(\d{6})$/i);
           if (messageType === "text" && linkCommand) {
             const rateResponse = await dbRequest("rpc/allow_whatsapp_link_attempt", {
               method: "POST",
