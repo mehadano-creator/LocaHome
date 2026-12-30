@@ -245,3 +245,30 @@ test('Super Admin has a dedicated publication approval case with explicit accept
   assert.match(app, /reviewListing\(row\.id,'rejected'\)/)
   assert.match(app, /listing_published/)
 })
+
+
+test('Super Admin can refresh validation queues without closing the panel', async () => {
+  const app = await read('../src/App.jsx')
+  assert.match(app, /Actualiser les dossiers/)
+  assert.match(app, /onClick=\{openAdminPanel\}/)
+  assert.match(app, /disabled=\{adminLoading\}/)
+})
+
+test('publication moderation validates status and always releases the busy state', async () => {
+  const app = await read('../src/App.jsx')
+  const start = app.indexOf('async function reviewListing(id,status)')
+  const end = app.indexOf('async function reviewIdentity', start)
+  const handler = app.slice(start, end)
+  assert.match(handler, /!\['published','rejected'\]\.includes\(status\)/)
+  assert.match(handler, /\.in\('status',\['draft','pending_review'\]\)/)
+  assert.match(handler, /finally\{setAdminBusy\(''\)\}/)
+  assert.match(handler, /detailError/)
+})
+
+test('render failures show a recovery screen instead of a blank application', async () => {
+  const main = await read('../src/main.jsx')
+  assert.match(main, /class AppErrorBoundary extends React\.Component/)
+  assert.match(main, /LocaHome render error/)
+  assert.match(main, /Recharger LocaHome/)
+  assert.match(main, /<AppErrorBoundary>/)
+})
