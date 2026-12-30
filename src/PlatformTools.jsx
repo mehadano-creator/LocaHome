@@ -148,6 +148,7 @@ export function BookingQrGate({ supabase, user, onLogin }) {
   }, [bookingId, user?.id, supabase])
   if (!bookingId) return null
   return <div className="backdrop qr-gate-backdrop"><section className="dialog qr-gate">
+    <button className="close" type="button" aria-label="Fermer" onClick={() => { if (typeof window !== 'undefined') { const url = new URL(window.location.href); url.searchParams.delete('booking'); window.history.replaceState({}, '', url.pathname + url.search + url.hash) } window.location.reload() }}>×</button>
     <small>CONTRÔLE DE RÉSERVATION</small><h2>Pass d’arrivée LocaHome</h2>
     {!user ? <><p>Connectez-vous avec le compte du voyageur ou de l’hôte pour vérifier cette réservation.</p><button className="primary wide" onClick={onLogin}>Se connecter pour vérifier</button></> :
       loading ? <p>Vérification sécurisée…</p> : booking ? <><b>{booking.listings?.title || 'Logement LocaHome'}</b><p>{booking.listings?.city || ''} · {booking.check_in} → {booking.check_out}</p><p>{booking.guests} voyageur(s) · {booking.status === 'accepted' ? 'Réservation confirmée' : booking.status}</p><div className="message">Réservation authentifiée pour un participant connecté.</div></> : <div className="message error">{error || 'Réservation non accessible.'}</div>}
