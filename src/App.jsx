@@ -191,6 +191,13 @@ export default function App(){
  async function openAdminPanel(){
    if(!user||!supabase)return;
    setAdminOpen(true);setAdminLoading(true);setAdminError('');
+   const {data:adminProfile,error:adminCheckError}=await supabase.from('profiles').select('role').eq('id',user.id).maybeSingle();
+   if(adminCheckError||adminProfile?.role!=='admin'){
+    setIsAdmin(false);setAdminOpen(false);setAdminLoading(false);
+    setAdminError('Accès refusé : ce compte ne possède pas les droits Super Admin.');
+    return;
+   }
+   setIsAdmin(true);
    const [identities,hosts,listingRows,verifications,reports,users,bookings,tickets,disputes]=await Promise.all([
     supabase.from('identity_verifications').select('id,user_id,document_type,front_path,back_path,selfie_path,status,admin_note,created_at,profiles!identity_verifications_user_id_fkey(full_name,phone,city)').eq('status','pending').order('created_at',{ascending:true}),
     supabase.from('host_applications').select('id,user_id,host_kind,legal_name,business_name,phone,city,documents,status,created_at').eq('status','pending').order('created_at',{ascending:true}),
