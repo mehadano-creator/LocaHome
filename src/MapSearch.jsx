@@ -27,7 +27,9 @@ async function resolveCoordinates(listing){
 export default function MapSearch({listings=[],onSelectListing,formatPrice,focusListingId,language='fr'}){
  const labels={fr:{title:'Logements à louer sur la carte',shown:'emplacement(s) affiché(s)',hint:'Les annonces sans coordonnées sont placées de façon indicative à partir de leur adresse ou de leur ville.',all:'Voir tous les logements',me:'Ma position',loading:'Chargement des emplacements…',legend:'Prix par nuit ou par mois',explore:'Déplacez la carte et zoomez pour explorer',open:'Voir le logement',approx:'Position indicative basée sur l’adresse ou la ville',none:'Aucun logement publié à afficher sur la carte.'},ar:{title:'أماكن الكراء على الخريطة',shown:'موقعاً معروضاً',hint:'الإعلانات التي لا تتوفر على إحداثيات دقيقة تظهر في موقع تقريبي حسب العنوان أو المدينة.',all:'عرض جميع أماكن الكراء',me:'موقعي',loading:'جارٍ تحميل المواقع…',legend:'السعر لليلة أو للشهر',explore:'حرّك الخريطة وكبّر لاستكشاف الأماكن',open:'عرض السكن',approx:'موقع تقريبي حسب العنوان أو المدينة',none:'لا توجد أماكن كراء منشورة لعرضها حالياً.'},en:{title:'Rental homes on the map',shown:'location(s) shown',hint:'Listings without coordinates are placed approximately using their address or city.',all:'Show all rentals',me:'My location',loading:'Loading locations…',legend:'Price per night or month',explore:'Drag and zoom the map to explore',open:'View listing',approx:'Approximate position based on address or city',none:'No published rentals to display yet.'}};
  const t=labels[language]||labels.fr;
- const mapElement=useRef(null),mapRef=useRef(null),markersRef=useRef(null),[mapError,setMapError]=useState(''),[locatedCount,setLocatedCount]=useState(0)
+ const mapElement=useRef(null),mapRef=useRef(null),markersRef=useRef(null),listingsRef=useRef(listings),formatPriceRef=useRef(formatPrice),[mapError,setMapError]=useState(''),[locatedCount,setLocatedCount]=useState(0)
+ listingsRef.current=listings
+ formatPriceRef.current=formatPrice
  useEffect(()=>{
   let cancelled=false
   loadLeaflet().then(async L=>{
@@ -36,7 +38,8 @@ export default function MapSearch({listings=[],onSelectListing,formatPrice,focus
    mapRef.current=map
    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map)
    markersRef.current=L.featureGroup().addTo(map)
-   await refreshMarkers(L,map,listings,cancelled,formatPrice)
+   // Use the latest listings: the map can finish loading after the first data fetch.
+   await refreshMarkers(L,map,listingsRef.current,cancelled,formatPriceRef.current)
    setTimeout(()=>map.invalidateSize(),120)
   }).catch(error=>{if(!cancelled)setMapError(error.message||'Erreur de chargement de la carte.')})
   return()=>{cancelled=true;if(mapRef.current){mapRef.current.remove();mapRef.current=null;markersRef.current=null}}
