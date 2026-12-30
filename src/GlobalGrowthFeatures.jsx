@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import MapSearch from './MapSearch'
 
 const money = (value, currency='MAD') => `${Number(value||0).toLocaleString('fr-FR')} ${currency}`
 const nightPrice = item => Number(item.price_per_night || item.price_per_month || 0)
@@ -31,48 +32,8 @@ function CityExplorer({ listings, onChoose, onSelectListing, language='fr' }) {
 }
 
 function PriceMap({ listings, onSelect, language='fr' }) {
-  const [zoom,setZoom]=useState(5)
-  const [mapSize,setMapSize]=useState({width:700,height:410})
-  const mapRef=useRef(null)
-  useEffect(()=>{
-    const node=mapRef.current
-    if(!node)return
-    const update=()=>{const rect=node.getBoundingClientRect();if(rect.width>0)setMapSize({width:rect.width,height:Math.max(300,Math.min(460,rect.width*.58))})}
-    update()
-    const observer=new ResizeObserver(update)
-    observer.observe(node)
-    return()=>observer.disconnect()
-  },[])
-  const center={lat:29.5,lon:-8.0}
-  const world=(lat,lon,z)=>{
-    const scale=256*Math.pow(2,z),sin=Math.sin(lat*Math.PI/180)
-    return {x:(lon+180)/360*scale,y:(.5-Math.log((1+sin)/(1-sin))/(4*Math.PI))*scale}
-  }
-  const centerWorld=world(center.lat,center.lon,zoom)
-  const width=mapSize.width,height=mapSize.height
-  const tileLeft=Math.floor((centerWorld.x-width/2)/256),tileTop=Math.floor((centerWorld.y-height/2)/256)
-  const tileRight=Math.floor((centerWorld.x+width/2)/256),tileBottom=Math.floor((centerWorld.y+height/2)/256)
-  const tiles=[]
-  for(let x=tileLeft;x<=tileRight;x++)for(let y=tileTop;y<=tileBottom;y++){
-    const n=Math.pow(2,zoom)
-    if(y<0||y>=n)continue
-    const wrapped=((x%n)+n)%n
-    tiles.push({key:zoom+'-'+wrapped+'-'+y,x:(x*256-centerWorld.x+width/2),y:(y*256-centerWorld.y+height/2),url:'https://tile.openstreetmap.org/'+zoom+'/'+wrapped+'/'+y+'.png'})
-  }
-  const located=listings.filter(x=>x.status==='published'&&Number.isFinite(Number(x.latitude))&&Number.isFinite(Number(x.longitude))&&x.latitude!==null&&x.longitude!==null)
-  const pinRows=located.map(item=>{const p=world(Number(item.latitude),Number(item.longitude),zoom);return {...item,left:width/2+p.x-centerWorld.x,top:height/2+p.y-centerWorld.y}}).filter(x=>x.left>=-12&&x.left<=width+12&&x.top>=-12&&x.top<=height+12)
-  const copy={
-    fr:{eyebrow:'CARTE INTERACTIVE DU MAROC',title:'Explorez les logements sur la carte',desc:n=>n+' logement(s) géolocalisé(s). Le Maroc et le Sahara sont présentés dans une seule vue.',zoomIn:'Agrandir',zoomOut:'Réduire',empty:'Aucune annonce géolocalisée pour le moment.',price:'Voir le logement',attribution:'© OpenStreetMap'},
-    ar:{eyebrow:'خريطة المغرب التفاعلية',title:'اكتشف السكن على الخريطة',desc:n=>n+' إعلاناً محدد الموقع. المغرب والصحراء في خريطة موحدة.',zoomIn:'تكبير',zoomOut:'تصغير',empty:'لا توجد إعلانات محددة الموقع حالياً.',price:'عرض السكن',attribution:'© OpenStreetMap'},
-    en:{eyebrow:'INTERACTIVE MOROCCO MAP',title:'Explore rentals on the map',desc:n=>n+' geolocated listing(s). Morocco and the Sahara appear in one unified view.',zoomIn:'Zoom in',zoomOut:'Zoom out',empty:'No geolocated listings yet.',price:'View listing',attribution:'© OpenStreetMap'},
-    es:{eyebrow:'MAPA INTERACTIVO DE MARRUECOS',title:'Explora alojamientos en el mapa',desc:n=>n+' alojamiento(s) geolocalizado(s). Marruecos y el Sáhara en una sola vista.',zoomIn:'Acercar',zoomOut:'Alejar',empty:'Aún no hay alojamientos geolocalizados.',price:'Ver alojamiento',attribution:'© OpenStreetMap'},
-    de:{eyebrow:'INTERAKTIVE MAROKKO-KARTE',title:'Unterkünfte auf der Karte entdecken',desc:n=>n+' geolokalisierte Unterkunft/Unterkünfte. Marokko und Sahara in einer Ansicht.',zoomIn:'Vergrößern',zoomOut:'Verkleinern',empty:'Noch keine geolokalisierten Unterkünfte.',price:'Unterkunft ansehen',attribution:'© OpenStreetMap'},
-    it:{eyebrow:'MAPPA INTERATTIVA DEL MAROCCO',title:'Esplora gli alloggi sulla mappa',desc:n=>n+' alloggi geolocalizzati. Marocco e Sahara in un’unica vista.',zoomIn:'Ingrandisci',zoomOut:'Riduci',empty:'Nessun alloggio geolocalizzato.',price:'Vedi alloggio',attribution:'© OpenStreetMap'}
-  }[language]||null
-  const t=copy||{
-    eyebrow:'CARTE INTERACTIVE DU MAROC',title:'Explorez les logements sur la carte',desc:n=>n+' logement(s) géolocalisé(s).',zoomIn:'Agrandir',zoomOut:'Réduire',empty:'Aucune annonce géolocalisée pour le moment.',price:'Voir le logement',attribution:'© OpenStreetMap'
-  }
-  return <section className="lh-feature-section lh-home-map"><div className="lh-section-heading"><small>{t.eyebrow}</small><h2>{t.title}</h2><p>{t.desc(located.length)}</p></div><div className="lh-map-canvas" ref={mapRef} style={{height:mapSize.height}}><div className="lh-map-tiles">{tiles.map(tile=><img key={tile.key} alt="" draggable="false" src={tile.url} style={{left:tile.x,top:tile.y}} onError={e=>{e.currentTarget.style.opacity='.2'}}/>)}</div><div className="lh-map-pins">{pinRows.map(x=><button key={x.id} title={x.title+' · '+money(nightPrice(x),x.currency)} aria-label={t.price+': '+x.title} className="lh-map-pin" style={{left:x.left,top:x.top}} onClick={()=>onSelect(x)}><span>{money(nightPrice(x),x.currency)}</span></button>)}</div><div className="lh-map-zoom"><button onClick={()=>setZoom(z=>Math.min(8,z+1))} aria-label={t.zoomIn}>+</button><button onClick={()=>setZoom(z=>Math.max(4,z-1))} aria-label={t.zoomOut}>−</button></div>{!located.length&&<div className="lh-map-empty-overlay">{t.empty}</div>}<small className="lh-map-attribution">{t.attribution}</small></div>{located.length>0&&<div className="lh-map-prices">{located.slice(0,20).map(x=><article key={x.id}><button className="lh-map-listing-select" onClick={()=>onSelect(x)}><b>{money(nightPrice(x),x.currency)}{priceUnit(x)}</b><span>{x.title} · {x.city}</span></button></article>)}</div>}</section>
+  const published = listings.filter(item => item.status === 'published')
+  return <MapSearch listings={published} onSelectListing={onSelect} language={language}/>
 }
 
 function PriceAlert({ supabase, user, listing, language='fr' }) {
