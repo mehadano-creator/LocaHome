@@ -12,10 +12,6 @@ export function LocaHomePlus({ supabase, user, listings = [], bookings = [], fav
   const [couponDiscount, setCouponDiscount] = useState('10')
   const [couponDescription, setCouponDescription] = useState('')
   const [couponNotice, setCouponNotice] = useState('')
-  const [fx, setFx] = useState(null)
-  const [fxCurrency, setFxCurrency] = useState('EUR')
-  const [fxAmount, setFxAmount] = useState('1000')
-  const [fxError, setFxError] = useState('')
   const [nearbyListing, setNearbyListing] = useState('')
   const [nearby, setNearby] = useState([])
   const [nearbyBusy, setNearbyBusy] = useState(false)
@@ -47,14 +43,6 @@ export function LocaHomePlus({ supabase, user, listings = [], bookings = [], fav
     else setCoupons(data || [])
   }
   useEffect(() => { loadSupport(); loadCoupons(); if (user && supabase) supabase.from('bookings').select('id,status,check_out').eq('guest_id',user.id).then(({data}) => setRewardCount((data || []).filter(b => b.status === 'completed' || (b.status === 'accepted' && b.check_out < new Date().toISOString().slice(0,10))).length)) }, [user?.id, isAdmin])
-  useEffect(() => {
-    let live = true
-    fetch('https://open.er-api.com/v6/latest/MAD').then(r => { if (!r.ok) throw new Error('Taux indisponibles'); return r.json() })
-      .then(d => { if (live && d.result === 'success') setFx(d) })
-      .catch(() => { if (live) setFxError('Conversion temporairement indisponible. Réessayez plus tard.') })
-    return () => { live = false }
-  }, [])
-
   async function submitTicket(e) {
     e.preventDefault()
     if (!user || ticketSubject.trim().length < 4 || ticketMessage.trim().length < 10) return
@@ -97,12 +85,10 @@ export function LocaHomePlus({ supabase, user, listings = [], bookings = [], fav
     try { if (navigator.share) await navigator.share({title:'Ma sélection LocaHome',url}); else { await navigator.clipboard.writeText(url); setTicketNotice('Lien de votre sélection copié.') } }
     catch { try { await navigator.clipboard.writeText(url); setTicketNotice('Lien copié.') } catch { setTicketNotice(url) } }
   }
-  const converted = fx && fx.rates?.[fxCurrency] ? Number(fxAmount || 0) * fx.rates[fxCurrency] : null
   return <section className="platform-tool locahome-plus" id="locahome-plus">
     <div className="platform-tool-head"><div><small>LOCAHOME PLUS</small><h2>Services et avantages</h2><p>Des outils supplémentaires pour voyager, louer et être accompagné.</p></div></div>
     <div className="plus-grid">
       <article className="plus-card"><small>FIDÉLITÉ</small><h3>Mes points LocaHome</h3><strong>{points} points</strong><p>{completedCount} séjour(s) terminé(s) · 50 points par séjour.</p><span>Programme de fidélité indicatif, sans valeur monétaire pour le moment.</span></article>
-      <article className="plus-card"><small>CONVERSION</small><h3>Convertisseur de devises</h3><input type="number" min="0" value={fxAmount} onChange={e=>setFxAmount(e.target.value)} aria-label="Montant en dirhams"/><select value={fxCurrency} onChange={e=>setFxCurrency(e.target.value)}><option value="EUR">EUR · Euro</option><option value="USD">USD · Dollar</option><option value="GBP">GBP · Livre</option><option value="CAD">CAD · Dollar canadien</option><option value="AED">AED · Dirham EAU</option></select><b>{converted===null?'—':converted.toLocaleString('fr-FR',{maximumFractionDigits:2})+' '+fxCurrency}</b><span>{fx?.time_last_update_utc ? 'Taux indicatif · '+fx.time_last_update_utc : fxError || 'Chargement des taux…'}</span></article>
       <article className="plus-card"><small>SÉLECTION</small><h3>Partager mes favoris</h3><p>Envoyez votre sélection de logements à vos proches.</p><button className="outline" disabled={!favorites.length} onClick={shareFavorites}>Partager {favorites.length} favori(s)</button><span>Le lien contient uniquement les identifiants des annonces sélectionnées.</span></article>
       <article className="plus-card"><small>PRIX INTELLIGENT</small><h3>Repère de prix par ville</h3><p>Comparaison indicative avec les annonces publiées dans la même ville et la même devise.</p><div className="price-suggestion-list">{suggested.slice(0,5).map(x=><div key={x.id}><span>{x.title} · {x.city}</span><b>{x.median ? x.median.toLocaleString('fr-FR')+' '+x.currency+' / '+x.unit : 'Données insuffisantes'}</b></div>)}</div></article>
       <article className="plus-card"><small>QUARTIER</small><h3>À proximité du logement</h3><form onSubmit={exploreNearby}><select value={nearbyListing} onChange={e=>setNearbyListing(e.target.value)}><option value="">Choisir une annonce géolocalisée</option>{listings.filter(x=>x.latitude!=null&&x.longitude!=null).map(x=><option key={x.id} value={x.id}>{x.title} · {x.city}</option>)}</select><button className="outline" disabled={nearbyBusy||!nearbyListing}>{nearbyBusy?'Recherche…':'Explorer le quartier'}</button></form>{nearbyError&&<p>{nearbyError}</p>}{nearby.map(x=><div className="nearby-row" key={x.id}><span>{x.name}</span><small>{x.type}</small><a href={'https://www.openstreetmap.org/?mlat='+x.lat+'&mlon='+x.lon+'#map=17/'+x.lat+'/'+x.lon} target="_blank" rel="noreferrer">Carte</a></div>)}</article>
