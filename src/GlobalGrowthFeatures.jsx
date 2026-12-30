@@ -35,10 +35,14 @@ function PriceMap({ supabase, listings=[], onSelect, language='fr' }) {
   const [fallbackListings,setFallbackListings]=useState([])
   const [fallbackError,setFallbackError]=useState('')
   const published=listings.filter(item => item.status === 'published')
+  // The main feed can contain published cards without latitude/longitude.
+  // In that case, load the canonical public rows which include map coordinates.
+  const hasMapCoordinates=published.some(item =>
+    Number.isFinite(Number(item.latitude)) && Number.isFinite(Number(item.longitude)) &&
+    item.latitude!==null && item.latitude!=='' && item.longitude!==null && item.longitude!==''
+  )
   useEffect(()=>{
-    // The app may pass non-published/private listings while public listings are still
-    // available in Supabase. Only skip the public query when published rows exist.
-    if(published.length){setFallbackListings([]);setFallbackError('');return}
+    if(hasMapCoordinates){setFallbackListings([]);setFallbackError('');return}
     if(!supabase)return
     let active=true
     supabase.from('listings').select('*').eq('status','published').order('created_at',{ascending:false}).limit(100)
@@ -49,9 +53,11 @@ function PriceMap({ supabase, listings=[], onSelect, language='fr' }) {
         setFallbackError('')
       })
     return()=>{active=false}
-  },[supabase,published.length])
-  const fallbackPublished=fallbackListings.filter(item=>item.status==='published')
-  const mapListings=published.length?published:fallbackPublished
+  },[supabase,hasMapCoordinates])
+  const fallbackById=new Map(fallbackListings.map(item=>[String(item.id),item]))
+  const mapListings=published.length
+    ? published.map(item=>fallbackById.has(String(item.id))?{...item,...fallbackById.get(String(item.id))}:item)
+    : fallbackListings
   return <><MapSearch listings={mapListings} onSelectListing={onSelect} language={language}/>{fallbackError&&!mapListings.length&&<p className="lh-map-error">Impossible de charger les annonces : {fallbackError}</p>}</>
 }
 
