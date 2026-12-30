@@ -24,7 +24,9 @@ async function resolveCoordinates(listing){
  try{const saved=localStorage.getItem(key);if(saved){const p=JSON.parse(saved);if(Number.isFinite(p.lat)&&Number.isFinite(p.lon))return [p.lat,p.lon]}}catch{}
  try{const url='https://photon.komoot.io/api/?limit=1&lang=en&q='+encodeURIComponent(query);const response=await fetch(url);if(!response.ok)return null;const json=await response.json();const coordinates=json?.features?.[0]?.geometry?.coordinates;if(!coordinates)return null;const result=[Number(coordinates[1]),Number(coordinates[0])];try{localStorage.setItem(key,JSON.stringify({lat:result[0],lon:result[1]}))}catch{}return result}catch{return null}
 }
-export default function MapSearch({listings=[],onSelectListing,formatPrice,focusListingId}){
+export default function MapSearch({listings=[],onSelectListing,formatPrice,focusListingId,language='fr'}){
+ const labels={fr:{title:'Logements à louer sur la carte',shown:'emplacement(s) affiché(s)',hint:'Les annonces sans coordonnées sont placées de façon indicative à partir de leur adresse ou de leur ville.',all:'Voir tous les logements',me:'Ma position',loading:'Chargement des emplacements…',legend:'Prix par nuit ou par mois',explore:'Déplacez la carte et zoomez pour explorer',open:'Voir le logement',approx:'Position indicative basée sur l’adresse ou la ville',none:'Aucun logement publié à afficher sur la carte.'},ar:{title:'أماكن الكراء على الخريطة',shown:'موقعاً معروضاً',hint:'الإعلانات التي لا تتوفر على إحداثيات دقيقة تظهر في موقع تقريبي حسب العنوان أو المدينة.',all:'عرض جميع أماكن الكراء',me:'موقعي',loading:'جارٍ تحميل المواقع…',legend:'السعر لليلة أو للشهر',explore:'حرّك الخريطة وكبّر لاستكشاف الأماكن',open:'عرض السكن',approx:'موقع تقريبي حسب العنوان أو المدينة',none:'لا توجد أماكن كراء منشورة لعرضها حالياً.'},en:{title:'Rental homes on the map',shown:'location(s) shown',hint:'Listings without coordinates are placed approximately using their address or city.',all:'Show all rentals',me:'My location',loading:'Loading locations…',legend:'Price per night or month',explore:'Drag and zoom the map to explore',open:'View listing',approx:'Approximate position based on address or city',none:'No published rentals to display yet.'}};
+ const t=labels[language]||labels.fr;
  const mapElement=useRef(null),mapRef=useRef(null),markersRef=useRef(null),[mapError,setMapError]=useState(''),[locatedCount,setLocatedCount]=useState(0)
  useEffect(()=>{
   let cancelled=false
@@ -61,7 +63,8 @@ export default function MapSearch({listings=[],onSelectListing,formatPrice,focus
    const title=document.createElement('strong');title.textContent=item.title||'Logement LocaHome';popup.appendChild(title)
    const place=document.createElement('span');place.textContent=[item.city,item.country].filter(Boolean).join(', ');popup.appendChild(place)
    const price=document.createElement('b');price.textContent=label+(item.price_per_night?' / nuit':item.price_per_month?' / mois':'');popup.appendChild(price)
-   const open=document.createElement('button');open.type='button';open.textContent='Voir le logement';open.addEventListener('click',()=>onSelectListing?.(item));popup.appendChild(open)
+   const approximate=!(item.latitude!==null&&item.latitude!==''&&item.longitude!==null&&item.longitude!=='');if(approximate){const note=document.createElement('small');note.textContent=t.approx;popup.appendChild(note)}
+   const open=document.createElement('button');open.type='button';open.textContent=t.open;open.addEventListener('click',()=>onSelectListing?.(item));popup.appendChild(open)
    marker.bindPopup(popup,{closeButton:true,autoPan:true}).addTo(group);marker.on('click',()=>{});
    bounds.push([lat,lon]);setLocatedCount(bounds.length)
    await delay(80)
@@ -69,5 +72,5 @@ export default function MapSearch({listings=[],onSelectListing,formatPrice,focus
   if(bounds.length===1)map.setView(bounds[0],13)
   else if(bounds.length>1)map.fitBounds(L.latLngBounds(bounds).pad(0.15),{maxZoom:13})
  }
- return <div className="lh-map-shell" id="locahome-map"><div className="lh-map-heading"><div><b>Logements sur la carte</b><small>{locatedCount} emplacement(s) affiché(s) · prix indicatifs des annonces</small></div><div className="lh-map-tools" style={{display:"flex",flexDirection:"row",alignItems:"center",gap:8,flexWrap:"wrap"}}><button type="button" style={{border:"1px solid #dedbe5",borderRadius:999,padding:"8px 12px",background:"#fff",color:"#6d28d9",fontWeight:700,cursor:"pointer"}} onClick={fitAll}>Voir tous les logements</button><button type="button" style={{border:"1px solid #dedbe5",borderRadius:999,padding:"8px 12px",background:"#fff",color:"#6d28d9",fontWeight:700,cursor:"pointer"}} onClick={locateMe}>Ma position</button></div></div><div className="lh-map-canvas" ref={mapElement} role="application" aria-label="Carte interactive des logements LocaHome"/>{mapError&&<div className="lh-map-error">{mapError}</div>}{!mapError&&listings.length>0&&locatedCount===0&&<div className="lh-map-hint">Chargement des emplacements… Les annonces sans adresse ou coordonnées précises ne peuvent pas encore être positionnées.</div>}<div className="lh-map-legend"><span>Prix par nuit ou par mois</span><span>Déplacez la carte et zoomez pour explorer</span></div></div>
+ undefined
 }
