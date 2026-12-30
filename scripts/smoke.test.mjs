@@ -221,3 +221,14 @@ test('booking inserts cannot choose their own status or client-calculated price'
   assert.match(migration, /revoke all on function public\.accept_my_cohost_invites\(\) from public, anon/i)
   assert.match(migration, /revoke all on function public\.apply_coupon_to_booking\(uuid, text\) from public, anon/i)
 })
+
+test('Super Admin dashboard loads validation queues and platform oversight', async () => {
+  const app = await read('../src/App.jsx')
+  assert.match(app, /admin_review_identity_verification/)
+  assert.match(app, /admin_review_host_application/)
+  assert.match(app, /admin_review_listing_verification/)
+  assert.match(app, /from\('profiles'\)\.select\('id,full_name,phone,city,role,host_status,identity_status,created_at'\)/)
+  assert.match(app, /from\('bookings'\)\.select\('id,status,check_in,check_out,total_price,currency,guests,created_at,listings\(title,city\)'\)/)
+  assert.match(app, /updateSupportTicket\(row\.id,'resolved'\)/)
+  assert.match(app, /updateBookingDispute\(row\.id,'resolved'\)/)
+})
