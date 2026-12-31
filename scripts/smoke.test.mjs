@@ -362,3 +362,21 @@ test('account activity queries are scoped to the signed-in user and favorites ca
   assert.match(app, /<SharedWishlistPreview supabase=\{publicSupabase\}\/>/)
   assert.match(globalFeatures, /export function SharedWishlistPreview/)
 })
+
+test('PWA service worker registers whether React mounts before or after window load', async () => {
+  const prompt = await read('../src/PwaInstallPrompt.jsx')
+  assert.match(prompt, /document\.readyState\s*===\s*'complete'/)
+  assert.match(prompt, /registerServiceWorker\(\)/)
+  assert.match(prompt, /addEventListener\('load',\s*registerServiceWorker/)
+  assert.match(prompt, /removeEventListener\('load',\s*registerServiceWorker/)
+})
+
+test('destination explorer is visible and uses the already-published listings supplied by the app', async () => {
+  const features = await read('../src/GlobalGrowthFeatures.jsx')
+  const app = await read('../src/App.jsx')
+  assert.match(features, /<CityExplorer listings=\{listings\}/)
+  assert.match(features, /listings\.filter\(x => x\.city\)/)
+  const cityExplorer = features.split('function CityExplorer')[1]?.split('function PriceMap')[0] || ''
+  assert.doesNotMatch(cityExplorer, /x\.status/)
+  assert.match(app, /\.eq\('status','published'\)/)
+})
