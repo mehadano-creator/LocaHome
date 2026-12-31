@@ -486,3 +486,11 @@ test('editing a host listing reports load failures without opening an incomplete
   assert.match(editor, /لم يتم تغيير بياناته/)
   assert.match(editor, /setHostOpen\(true\)/)
 })
+
+
+test('editing an apartment or other non-hotel rental does not depend on hotel inventory tables', async () => {
+  const app = await read('../src/App.jsx')
+  const editor = app.slice(app.indexOf('async function startEditListing(item)'), app.indexOf('function updateListingMapUrl'))
+  assert.match(editor, /\['hotel','riad'\]\.includes\(item\.listing_type\)\?await Promise\.all/)
+  assert.match(editor, /\):\[\{data:\[\],error:null\},\{data:\[\],error:null\}\]/)
+})
