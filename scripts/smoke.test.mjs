@@ -561,7 +561,7 @@ test('listing cards use distinct type-specific photography only when no owner ph
   const app = await read('../src/App.jsx')
   assert.match(app, /const listingFallbackPhotos = \{/)
   for (const kind of ['apartment','house','villa','studio','hotel','student']) {
-    assert.match(app, new RegExp('\\b' + kind + ': \\'https://images\\.unsplash\\.com/'))
+    assert.ok(app.includes(kind + ": 'https://images.unsplash.com/"))
   }
   assert.match(app, /const listingPhoto = item =>/)
   assert.match(app, /if \(\/hotel\|riad/)
