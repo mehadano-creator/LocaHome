@@ -108,8 +108,28 @@ function SupportTicketCenter({ supabase, user, bookings = [] }) {
   const [bookingId,setBookingId]=useState('')
   const [busy,setBusy]=useState(false)
   const [notice,setNotice]=useState('')
-  useEffect(()=>{let active=true;supabase.from('support_tickets').select('id,subject,message,status,booking_id,created_at').order('created_at',{ascending:false}).limit(20).then(({data,error})=>{if(!active)return;if(error)setNotice(error.message);else setRows(data||[])});return()=>{active=false}},[user?.id])
-  async function submit(e){e.preventDefault();if(subject.trim().length<4||message.trim().length<10)return;setBusy(true);setNotice('');const {data,error}=await supabase.from('support_tickets').insert({user_id:user.id,booking_id:bookingId||null,subject:subject.trim(),message:message.trim()}).select('id,subject,message,status,booking_id,created_at').single();setBusy(false);if(error){setNotice(error.message);return}setRows(v=>[data,...v]);setSubject('');setMessage('');setBookingId('');setNotice('Votre réclamation a été transmise au support LocaHome.')}
+  useEffect(()=>{
+    let active=true
+    if (!supabase || !user) { setRows([]); return () => { active=false } }
+    supabase.from('support_tickets').select('id,subject,message,status,booking_id,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(20).then(({data,error})=>{
+      if(!active)return
+      if(error)setNotice(error.message);else setRows(data||[])
+    }).catch(error=>{if(active)setNotice(error?.message||'Impossible de charger vos réclamations.')})
+    return()=>{active=false}
+  },[supabase,user?.id])
+  async function submit(e){
+    e.preventDefault()
+    if(!user||!supabase||subject.trim().length<4||message.trim().length<10)return
+    setBusy(true);setNotice('')
+    try{
+      const {data,error}=await supabase.from('support_tickets').insert({user_id:user.id,booking_id:bookingId||null,subject:subject.trim(),message:message.trim()}).select('id,subject,message,status,booking_id,created_at').single()
+      if(error)throw error
+      setRows(v=>[data,...v]);setSubject('');setMessage('');setBookingId('')
+      setNotice('Votre réclamation a été transmise au support LocaHome.')
+    }catch(error){
+      setNotice(error?.message||'Impossible d’envoyer votre réclamation. Réessayez.')
+    }finally{setBusy(false)}
+  }
   const labels={open:'Ouvert',in_progress:'En cours',resolved:'Résolu',closed:'Clôturé'}
   return <div className="lh-support-center"><div className="platform-tool-head"><div><small>SUPPORT LOCAHOME</small><h3>Réclamations et assistance</h3><p>Créez une demande et suivez son statut depuis votre espace.</p></div></div><form className="dispute-form" onSubmit={submit}><label>Sujet<input required minLength={4} maxLength={160} value={subject} onChange={e=>setSubject(e.target.value)} placeholder="Ex. Problème avec ma réservation"/></label><label>Réservation liée (facultatif)<select value={bookingId} onChange={e=>setBookingId(e.target.value)}><option value="">Aucune réservation</option>{bookings.filter(b=>b.guest_id===user.id||b.host_id===user.id).map(b=><option key={b.id} value={b.id}>{b.listings?.title||'Logement'} · {b.check_in}</option>)}</select></label><label>Message<textarea required minLength={10} maxLength={5000} rows={3} value={message} onChange={e=>setMessage(e.target.value)} placeholder="Décrivez votre demande (10 caractères minimum)…"/></label><button className="primary" disabled={busy||subject.trim().length<4||message.trim().length<10}>{busy?'Envoi…':'Envoyer ma réclamation'}</button></form>{notice&&<p className="detail-note" role="status">{notice}</p>}<h4>Mes demandes</h4>{rows.length?rows.map(row=><article className="lh-support-row" key={row.id}><div><b>{row.subject}</b><small>{new Date(row.created_at).toLocaleDateString('fr-FR')} · {labels[row.status]||row.status}</small><p>{row.message}</p></div></article>):<p className="detail-note">Aucune réclamation pour le moment.</p>}</div>
 }
