@@ -1,0 +1,104 @@
+/* LocaHome final visual polish — additive, responsive and isolated to the app root. */
+#home{
+  --lh-violet:#7C3AED;--lh-violet-hover:#6D28D9;--lh-violet-soft:#F3E8FF;
+  --lh-ink:#111;--lh-muted:#717171;--lh-line:#E7E3EB;
+  background:#fff;color:var(--lh-ink);
+}
+#home .header{box-shadow:0 3px 18px rgba(20,12,35,.045);backdrop-filter:saturate(160%) blur(18px)}
+#home .nav{max-width:1480px}
+#home .brand{letter-spacing:-.7px}
+#home .brand .mark{transition:transform .2s ease,box-shadow .2s ease}
+#home .brand:hover .mark{transform:translateY(-1px) rotate(-3deg);box-shadow:0 7px 18px rgba(124,58,237,.18)}
+#home .nav nav a{position:relative;transition:color .18s ease}
+#home .nav nav a:after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:2px;border-radius:2px;background:var(--lh-violet);transform:scaleX(0);transform-origin:center;transition:transform .18s ease}
+#home .nav nav a:hover:after,#home .nav nav a.active:after{transform:scaleX(1)}
+#home .actions button{min-height:40px}
+#home .hero{isolation:isolate;overflow:hidden}
+#home .hero:after{content:"";position:absolute;z-index:-1;inset:auto -8% -58% 48%;height:75%;border:1px solid rgba(255,255,255,.18);border-radius:50%;transform:rotate(-12deg);box-shadow:0 0 0 28px rgba(255,255,255,.035),0 0 0 58px rgba(255,255,255,.025);pointer-events:none}
+#home .hero-content{position:relative;z-index:1}
+#home .eyebrow{backdrop-filter:blur(10px)}
+#home .hero h1{max-width:850px;text-wrap:balance}
+#home .hero p{max-width:600px}
+#home .search{z-index:3;gap:8px;padding:13px;border-radius:20px}
+#home .search label{transition:background .18s ease,border-color .18s ease;border-radius:12px}
+#home .search label:focus-within{background:rgba(124,58,237,.045);border-color:#B794F4}
+#home .search>button{min-height:52px;border-radius:13px;transition:transform .18s ease,box-shadow .18s ease}
+#home .search>button:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(124,58,237,.24)}
+#home .categories{padding-bottom:28px}
+#home .cat-title h2{letter-spacing:-.4px}
+#home .cat-list{padding:3px 2px 9px;scrollbar-width:thin;scrollbar-color:#c4b5fd transparent}
+#home .cat-list button{min-height:46px;border-radius:14px;transition:transform .18s ease,background .18s ease,border-color .18s ease}
+#home .cat-list button:hover{transform:translateY(-2px)}
+#home .stays{padding-top:26px}
+#home .section-title{gap:16px}
+#home .section-title h2{letter-spacing:-1px;text-wrap:balance}
+#home .cards{align-items:stretch;gap:22px}
+#home .card{display:flex;flex-direction:column;min-width:0;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+#home .card:hover{transform:translateY(-5px)}
+#home .cover{overflow:hidden}
+#home .cover img{transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+#home .card:hover .cover img{transform:scale(1.045)}
+#home .card-info{display:flex;flex:1;flex-direction:column}
+#home .card-info>small{gap:8px}
+#home .card h3{line-height:1.4;text-wrap:pretty}
+#home .card-info>strong{margin-top:auto;padding-top:9px}
+#home .benefits{box-shadow:0 8px 30px rgba(20,12,35,.035)}
+#home .benefits div{min-width:0}
+#home .benefits i{width:42px;height:42px;border-radius:14px}
+#home .host{position:relative;overflow:hidden;box-shadow:0 18px 45px rgba(20,12,35,.12)}
+#home .host:after{content:"";position:absolute;width:240px;height:240px;right:14%;top:-155px;border:1px solid rgba(255,255,255,.15);border-radius:50%;box-shadow:0 0 0 24px rgba(255,255,255,.035),0 0 0 48px rgba(255,255,255,.025);pointer-events:none}
+#home .host>*{position:relative;z-index:1}
+#home footer{padding-top:42px}
+#home footer a{transition:color .18s ease,border-color .18s ease,transform .18s ease}
+#home footer .social-links a:hover{transform:translateY(-2px)}
+#home :where(.dialog,.admin-dialog,.profile-dialog,.host-dialog,.listings-dialog,.analytics-dialog,.listing-detail){overscroll-behavior:contain}
+#home :where(button,a,input,select,textarea):focus-visible{outline:3px solid #C4A5FD;outline-offset:3px}
+#home button:disabled{opacity:.58;cursor:not-allowed;transform:none!important}
+#home .empty{max-width:100%}
+#home[dir="rtl"] .hero-content{text-align:right}
+#home[dir="rtl"] .hero:after{left:-8%;right:48%;transform:rotate(12deg)}
+#home[dir="rtl"] .host:after{left:14%;right:auto}
+#home[dir="rtl"] .nav nav a:after{transform-origin:center}
+#home:not(.dark-mode) .search{border-color:#E8E0F1}
+#home:not(.dark-mode) .card{box-shadow:0 5px 20px rgba(25,15,40,.035)}
+#home:not(.dark-mode) .card:hover{box-shadow:0 18px 40px rgba(25,15,40,.11)}
+#home:not(.dark-mode) .benefits{background:linear-gradient(145deg,#fff,#faf8fc)}
+@media(min-width:1200px){
+  #home .hero{min-height:620px}
+  #home .hero-content{padding-top:88px;padding-bottom:112px}
+  #home .search{width:min(1280px,calc(100% - 72px))}
+  #home .cover{height:auto;aspect-ratio:1.38/1}
+}
+@media(max-width:950px){
+  #home .cards{gap:15px}
+  #home .benefits{margin-left:20px;margin-right:20px}
+}
+@media(max-width:680px){
+  #home .hero:after{inset:auto -22% -42% 35%;height:55%}
+  #home .hero-content{padding-left:22px;padding-right:22px}
+  #home .hero h1{max-width:560px;line-height:1.06}
+  #home .search{box-shadow:0 14px 38px rgba(25,15,40,.16)}
+  #home .categories{padding-left:14px;padding-right:14px}
+  #home .stays{padding-left:14px;padding-right:14px}
+  #home .cards{gap:11px}
+  #home .card{min-width:0}
+  #home .cover{aspect-ratio:1.12/1}
+  #home .benefits{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-left:14px;margin-right:14px}
+  #home .benefits div{grid-template-columns:34px minmax(0,1fr);column-gap:8px}
+  #home .benefits i{width:34px;height:34px}
+  #home .host{margin-left:14px;margin-right:14px}
+  #home .section-title{align-items:flex-start;flex-direction:column}
+  #home footer .foot{flex-wrap:wrap}
+  #home footer .foot>div{margin-left:0;flex-wrap:wrap}
+  #home[dir="rtl"] .hero-content{text-align:right}
+}
+@media(max-width:390px){
+  #home .cards{grid-template-columns:1fr}
+  #home .cover{aspect-ratio:1.55/1}
+  #home .benefits{grid-template-columns:1fr}
+  #home .section-title h2{font-size:25px}
+}
+@media(prefers-reduced-motion:reduce){
+  #home .brand .mark,#home .nav nav a:after,#home .cat-list button,#home .card,#home .cover img,#home footer a{transition:none!important}
+  #home .card:hover,#home .cat-list button:hover,#home footer .social-links a:hover{transform:none!important}
+}
