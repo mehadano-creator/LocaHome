@@ -456,6 +456,7 @@ test('in-site LocaHome AI searches only published listings through the caller RL
 
 test('LocaHome AI extracts attached Darija city names and searches Moroccan city aliases', async () => {
   const edge = await read('../supabase/functions/locahome-ai/index.ts')
+  assert.ok(edge.includes(String.raw`\b(?:fi|f|in|at|à|a)\s*`))
   assert.match(edge, /ف\(\?:ي\)\?/)
   assert.match(edge, /"كازا": \["Casablanca", "Casa", "كازا", "الدار البيضاء"\]/)
   assert.match(edge, /"مكناس": \["Meknes", "مكناس"\]/)
