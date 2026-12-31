@@ -1,3 +1,4 @@
+export const homeCopy = {
   fr: {
     heroEyebrow:"LOCATIONS & SÉJOURS · LOCAHOME",
     heroTitle:"Votre prochain séjour commence ici.",
