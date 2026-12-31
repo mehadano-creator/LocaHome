@@ -380,3 +380,21 @@ test('destination explorer is visible and uses the already-published listings su
   assert.doesNotMatch(cityExplorer, /x\.status/)
   assert.match(app, /\.eq\('status','published'\)/)
 })
+
+
+test('activity panels always release loading states and show recoverable errors on request failures', async () => {
+  const app = await read('../src/App.jsx')
+  const messages = app.slice(app.indexOf(' async function openMessages()'), app.indexOf(' async function loadConversation'))
+  const bookings = app.slice(app.indexOf(' async function openBookings()'), app.indexOf(' async function acceptCohostInvites'))
+  const notifications = app.slice(app.indexOf(' async function loadNotifications()'), app.indexOf(' async function openNotifications'))
+  for (const [name, source, setter] of [
+    ['messages', messages, 'setMessagesLoading(false)'],
+    ['bookings', bookings, 'setBookingsLoading(false)'],
+    ['notifications', notifications, 'setNotificationsLoading(false)']
+  ]) {
+    assert.ok(source.includes('try{'), name + ' loader must catch rejected requests')
+    assert.ok(source.includes('catch(error)'), name + ' loader must expose request failures')
+    assert.ok(source.includes('finally{'), name + ' loader must release its spinner')
+    assert.ok(source.includes(setter), name + ' loader must reset loading state')
+  }
+})
