@@ -64,7 +64,7 @@ Deno.serve(async (req: Request) => {
   let listingContext = "No live listing search was performed for this message.";
   if (wantsListingSearch) {
     // Accept attached Darija forms such as "فكازا" and "fCasa".
-    const cityMatch = lastUserText.match(/(?:\\b(?:fi|f|in|at|à|a)\\s*|(?:^|\\s)ف(?:ي)?\\s*)([\\p{L}\\p{M}'’-]{2,40})/iu);
+    const cityMatch = lastUserText.match(/(?:\b(?:fi|f|in|at|à|a)\s*|(?:^|\s)ف(?:ي)?\s*)([\p{L}\p{M}'’-]{2,40})/iu);
     const city = cityMatch?.[1]?.trim();
     const cityAliases: Record<string, string[]> = {
       casa: ["Casablanca", "Casa", "كازا", "الدار البيضاء"],
