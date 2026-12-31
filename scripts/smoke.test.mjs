@@ -300,3 +300,52 @@ test('listing form accepts a manually entered neighborhood when it is not in the
   assert.match(app, /listingNeighborhood\|\|listingNeighborhoodOther\.trim\(\)/)
   assert.match(app, /كتب الحي يدوياً/)
 })
+
+
+test('approved host status cannot be downgraded by a stale host application response', async () => {
+  const app = await read('../src/App.jsx')
+  assert.ok(app.includes("setHostStatus(current=>current==='approved'?'approved':(data.status||'pending'))"))
+})
+
+test('hotel room categories reject duplicate names and invalid inventory, capacity or prices', async () => {
+  const app = await read('../src/App.jsx')
+  assert.ok(app.includes("listingRoomTypes.some(room=>String(room.name||'').trim().toLocaleLowerCase('fr')===roomName)"))
+  assert.match(app, /roomUnits>10000/)
+  assert.match(app, /roomGuests>30/)
+  assert.ok(app.includes('Number.isFinite(roomPrice)'))
+})
+
+
+test('guest booking flow checks identity, ownership, dates, room availability and capacity before inserting', async () => {
+  const app = await read('../src/App.jsx')
+  const start = app.indexOf('async function sendBookingRequest(){')
+  const end = app.indexOf('async function openBookings()', start)
+  assert.ok(start >= 0 && end > start, 'booking request handler must exist')
+  const flow = app.slice(start, end)
+  const insertAt = flow.indexOf("supabase.from('bookings').insert")
+  assert.ok(insertAt > 0, 'booking insert must exist')
+  const guards = [
+    "identityStatus!=='verified'",
+    "selectedListing.host_id===user.id",
+    "!bookingDates.start||!bookingDates.end",
+    "roomAvailabilityStatus!=='ready'",
+    "bookingRooms>available",
+    "bookingGuests>Number(selectedRoomType.max_guests"
+  ]
+  for (const guard of guards) {
+    const index = flow.indexOf(guard)
+    assert.ok(index >= 0, 'missing booking guard: ' + guard)
+    assert.ok(index < insertAt, 'booking guard runs after insert: ' + guard)
+  }
+})
+
+test('host decision only updates a still-pending booking request', async () => {
+  const app = await read('../src/App.jsx')
+  const start = app.indexOf('async function updateBookingStatus(id,status)')
+  const end = app.indexOf('async function cancelBooking(id)', start)
+  assert.ok(start >= 0 && end > start, 'host booking decision handler must exist')
+  const handler = app.slice(start, end)
+  assert.ok(handler.includes(".eq('status','pending')"))
+  assert.ok(handler.includes('.update({status})'))
+  assert.ok(handler.includes('if(!data)'))
+})
