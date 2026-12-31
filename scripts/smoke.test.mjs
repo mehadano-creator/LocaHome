@@ -398,3 +398,13 @@ test('activity panels always release loading states and show recoverable errors 
     assert.ok(source.includes(setter), name + ' loader must reset loading state')
   }
 })
+
+
+test('favorite buttons expose saved state and clear accessible labels', async () => {
+  const app = await read('../src/App.jsx')
+  const styles = await read('../src/styles.css')
+  assert.match(app, /className=\{favorites\.includes\(x\.id\)\?'is-favorite':''\}/)
+  assert.match(app, /aria-pressed=\{favorites\.includes\(x\.id\)\}/)
+  assert.match(app, /aria-label=\{favorites\.includes\(x\.id\)\?'Retirer des favoris':'Ajouter aux favoris'\}/)
+  assert.match(styles, /\.cover button\.is-favorite/)
+})
