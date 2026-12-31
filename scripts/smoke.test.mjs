@@ -528,3 +528,26 @@ test('production SEO canonical URLs use the branded custom domain consistently',
   assert.ok(robots.includes('Sitemap: ' + domain + '/sitemap.xml'))
   assert.doesNotMatch(html + worker + generator + robots, /locahome\.mehadano\.workers\.dev/)
 })
+
+
+test('homepage visual refresh keeps six locales, new photography and responsive styling connected', async () => {
+  const app = await read('../src/App.jsx')
+  const copy = await read('../src/home-copy.js')
+  const main = await read('../src/main.jsx')
+  const styles = await read('../src/locahome-visual-refresh.css')
+  for (const locale of ['fr','ar','en','es','de','it']) {
+    assert.match(copy, new RegExp('^  ' + locale + ': \\{', 'm'))
+    assert.match(copy, new RegExp(locale + ': \\{[\\s\\S]*?heroTitle:', 'm'))
+  }
+  assert.match(app, /import \\{ homeCopy \\} from '\\.\/home-copy\\.js'/)
+  assert.match(app, /homeCopy\\[language\\]\\?\\.\\[key\\]/)
+  assert.match(app, /heroPhoto/)
+  assert.match(app, /heroGalleryPhotos/)
+  assert.match(app, /className="hero-gallery"/)
+  assert.match(app, /t\\('aboutTitle'\\)/)
+  assert.match(app, /t\\('spaceTitle'\\)/)
+  assert.ok(main.indexOf("locahome-visual-refresh.css") > main.indexOf("locahome-pages-polish.css"))
+  assert.match(styles, /hero-gallery/)
+  assert.match(styles, /#home\\[dir="rtl"\\]/)
+  assert.match(styles, /@media\\(max-width:760px\\)/)
+})
