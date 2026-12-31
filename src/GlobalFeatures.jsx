@@ -20,9 +20,15 @@ export function LocaHomePlus({ supabase, user, bookings = [], isAdmin = false })
   const points = completedCount * 50
   async function loadSupport() {
     if (!user || !supabase) return
-    const { data, error } = await supabase.from('support_tickets').select('id,subject,message,status,admin_note,created_at,booking_id').order('created_at',{ascending:false}).limit(20)
-    if (error) setTicketNotice(error.message)
-    else setTickets(data || [])
+    try {
+      let query = supabase.from('support_tickets').select('id,subject,message,status,admin_note,created_at,booking_id').order('created_at',{ascending:false}).limit(20)
+      if (!isAdmin) query = query.eq('user_id', user.id)
+      const { data, error } = await query
+      if (error) throw error
+      setTickets(data || [])
+    } catch (error) {
+      setTicketNotice(error?.message || 'Impossible de charger vos demandes au support.')
+    }
   }
   async function loadCoupons() {
     if (!supabase) return
@@ -34,14 +40,31 @@ export function LocaHomePlus({ supabase, user, bookings = [], isAdmin = false })
   useEffect(() => { loadSupport(); loadCoupons(); if (user && supabase) supabase.from('bookings').select('id,status,check_out').eq('guest_id',user.id).then(({data}) => setRewardCount((data || []).filter(b => b.status === 'completed' || (b.status === 'accepted' && b.check_out < new Date().toISOString().slice(0,10))).length)) }, [user?.id, isAdmin])
   async function submitTicket(e) {
     e.preventDefault()
-    if (!user || ticketSubject.trim().length < 4 || ticketMessage.trim().length < 10) return
+    if (!user || !supabase || ticketSubject.trim().length < 4 || ticketMessage.trim().length < 10) return
     setTicketBusy(true); setTicketNotice('')
-    const { error } = await supabase.from('support_tickets').insert({ user_id:user.id, booking_id:ticketBooking || null, subject:ticketSubject.trim(), message:ticketMessage.trim() })
-    setTicketBusy(false)
-    if (error) setTicketNotice(error.message)
-    else { setTicketNotice('Votre demande a été envoyée.'); setTicketSubject(''); setTicketMessage(''); setTicketBooking(''); await loadSupport() }
+    try {
+      const { error } = await supabase.from('support_tickets').insert({ user_id:user.id, booking_id:ticketBooking || null, subject:ticketSubject.trim(), message:ticketMessage.trim() })
+      if (error) throw error
+      setTicketNotice('Votre demande a été envoyée.')
+      setTicketSubject(''); setTicketMessage(''); setTicketBooking('')
+      await loadSupport()
+    } catch (error) {
+      setTicketNotice(error?.message || 'Impossible d’envoyer votre demande. Réessayez.')
+    } finally {
+      setTicketBusy(false)
+    }
   }
-  async function updateTicketStatus(id, status) { const { error } = await supabase.from('support_tickets').update({ status, updated_at:new Date().toISOString() }).eq('id',id); setTicketNotice(error ? error.message : 'Statut du dossier actualisé.'); if (!error) await loadSupport() }
+  async function updateTicketStatus(id, status) {
+    if (!supabase || !isAdmin) return
+    try {
+      const { error } = await supabase.from('support_tickets').update({ status, updated_at:new Date().toISOString() }).eq('id',id)
+      if (error) throw error
+      setTicketNotice('Statut du dossier actualisé.')
+      await loadSupport()
+    } catch (error) {
+      setTicketNotice(error?.message || 'Impossible de modifier le statut du dossier.')
+    }
+  }
   async function createCoupon(e) {
     e.preventDefault()
     const code = couponCode.trim().toUpperCase().replace(/[^A-Z0-9_-]/g,'')
