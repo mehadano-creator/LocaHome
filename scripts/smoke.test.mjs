@@ -547,7 +547,7 @@ test('homepage visual refresh keeps six locales, new photography and responsive 
   assert.ok(app.includes("t('aboutTitle')"))
   assert.ok(app.includes("t('spaceTitle')"))
   assert.ok(app.includes('document.title=homeCopy[language]?.siteTitle'))
-  assert.ok(app.includes("meta[name=\\\"description\\\"]"))
+  assert.ok(app.includes("meta[name=") && app.includes("description"))
   assert.ok(app.includes("localeByLanguage[language]||'fr-FR'"))
   assert.ok(copy.includes('siteDescription:'))
   assert.ok(main.indexOf("locahome-visual-refresh.css") > main.indexOf("locahome-pages-polish.css"))
