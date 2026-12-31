@@ -220,3 +220,70 @@
 @media(prefers-reduced-motion:reduce){
   #home .card,#home .space-quick-grid>button{transition:none!important}
 }
+
+
+/* Light mode must not inherit the legacy dark dashboard dialog palette. */
+#home:not(.dark-mode) :where(.dialog,.listings-dialog,.listing-detail,.admin-dialog,.host-dialog,.profile-dialog,.analytics-dialog,.billing-dialog){
+  color:#17131f!important;
+  background:#fff!important;
+  border:1px solid #e8e5ec!important;
+  box-shadow:0 28px 80px rgba(22,12,35,.2)!important;
+}
+#home:not(.dark-mode) :where(.dialog,.listings-dialog,.listing-detail,.admin-dialog,.host-dialog,.profile-dialog,.analytics-dialog,.billing-dialog) :where(h1,h2,h3,h4,b,strong){
+  color:#17131f!important;
+}
+#home:not(.dark-mode) :where(.dialog,.listings-dialog,.listing-detail,.admin-dialog,.host-dialog,.profile-dialog,.analytics-dialog,.billing-dialog) :where(p,small){
+  color:#6b6474!important;
+}
+#home:not(.dark-mode) :where(.dialog,.listings-dialog,.admin-dialog,.host-dialog,.profile-dialog,.analytics-dialog,.billing-dialog)>small{
+  color:#7c3aed!important;
+}
+#home:not(.dark-mode) :where(.dialog,.listings-dialog,.admin-dialog,.host-dialog,.profile-dialog,.analytics-dialog,.billing-dialog) label{
+  color:#30283a!important;
+}
+#home:not(.dark-mode) :where(.dialog,.listings-dialog,.admin-dialog,.host-dialog,.profile-dialog,.analytics-dialog,.billing-dialog) :where(input:not([type="checkbox"]):not([type="radio"]),select,textarea){
+  color:#17131f!important;
+  background:#fff!important;
+  border:1px solid #dcd8e2!important;
+  box-shadow:none!important;
+}
+#home:not(.dark-mode) :where(.dialog,.listings-dialog,.admin-dialog,.host-dialog,.profile-dialog,.analytics-dialog,.billing-dialog) :where(input,textarea)::placeholder{
+  color:#8a8291!important;
+}
+#home:not(.dark-mode) :where(.dialog,.listings-dialog,.admin-dialog,.host-dialog,.profile-dialog,.analytics-dialog,.billing-dialog) .outline{
+  color:#30283a!important;
+  background:#fff!important;
+  border:1px solid #ddd7e5!important;
+}
+#home:not(.dark-mode) :where(.dialog,.listings-dialog,.admin-dialog,.host-dialog,.profile-dialog,.analytics-dialog,.billing-dialog) .close{
+  color:#4b3c59!important;
+  background:#f7f4fa!important;
+  border:1px solid #e7e0ec!important;
+}
+#home:not(.dark-mode) :where(.message,.empty,.identity-panel,.cohost-invites,.listing-facts,.listing-extra,.listing-host-card,.host-trust-card,.listing-reviews,.price-breakdown,.review-form){
+  color:#30283a!important;
+  background:#faf8fc!important;
+  border:1px solid #e9e3ef!important;
+}
+#home:not(.dark-mode) :where(.message,.empty,.identity-panel,.cohost-invites,.listing-facts,.listing-extra,.listing-host-card,.host-trust-card,.listing-reviews,.price-breakdown,.review-form) :where(p,small){
+  color:#6b6474!important;
+}
+#home:not(.dark-mode) .owner-item,
+#home:not(.dark-mode) .conversation-row,
+#home:not(.dark-mode) .notification-item{
+  color:#30283a!important;
+  background:#fff!important;
+  border:1px solid #e9e4ed!important;
+  box-shadow:0 3px 12px rgba(30,18,42,.035)!important;
+}
+#home:not(.dark-mode) .owner-item :where(h3,b,strong){color:#211a2b!important}
+#home:not(.dark-mode) .owner-item :where(p,small){color:#706979!important}
+#home:not(.dark-mode) .notification-item.unread{background:#faf6ff!important;border-color:#c4a3f5!important}
+#home:not(.dark-mode) .thread{background:#f7f5fa!important;border:1px solid #e9e3ef!important}
+#home:not(.dark-mode) .bubble{color:#30283a!important;background:#fff!important;border-color:#e4dfea!important}
+#home:not(.dark-mode) .bubble.mine{color:#fff!important;background:linear-gradient(130deg,#7c3aed,#5b21b6)!important;border-color:#8b5cf6!important}
+#home:not(.dark-mode) .bubble small{color:#8a8291!important}
+#home:not(.dark-mode) .profile-cover{background:linear-gradient(115deg,#ede3fb,#d8c4f3 58%,#bfa0e8)!important;border-color:#e3d6f2!important}
+#home:not(.dark-mode) .profile-avatar-img{border-color:#fff!important;box-shadow:0 8px 24px rgba(36,18,55,.14)!important}
+#home:not(.dark-mode) .cover-edit,
+#home:not(.dark-mode) .avatar-edit{color:#4c1d95!important;background:#fff!important;border:1px solid #e4d6f5!important}
