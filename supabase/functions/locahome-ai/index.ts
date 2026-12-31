@@ -63,7 +63,7 @@ Deno.serve(async (req: Request) => {
   const wantsListingSearch = /\b(rent|rental|apartment|house|villa|studio|hotel|riad|room|flat|logement|location|appartement|maison|villa|studio|hôtel|riad|chambre|كراء|للإيجار|شقة|دار|فندق|رياض|بيت)\b/i.test(lastUserText);
   let listingContext = "No live listing search was performed for this message.";
   if (wantsListingSearch) {
-    const cityMatch = lastUserText.match(/(?:\\b(?:f|fi|in|at|à|a)\\s+|في\\s*)([\\p{L}\\p{M}'’-]{2,40})/iu);
+    const cityMatch = lastUserText.match(/(?:\b(?:f|fi|in|at|à|a)\s+|في\s*)([\p{L}\p{M}'’-]{2,40})/iu);
     const city = cityMatch?.[1]?.trim();
     let listingQuery = authClient
       .from("listings")
@@ -85,7 +85,7 @@ Deno.serve(async (req: Request) => {
               ? `${item.price_per_month} ${item.currency || "MAD"} per month`
               : "price not specified";
           return `${index + 1}. ${item.title} — ${item.listing_type}; ${item.city}, ${item.country}; ${price}; ${item.bedrooms} bedrooms; ${item.bathrooms} bathrooms; max ${item.max_guests} guests.`;
-        }).join("\\n");
+        }).join("\n");
     } else {
       listingContext = city
         ? `No published listings matched ${city}. Suggest trying a nearby city or a different location; do not invent results.`
