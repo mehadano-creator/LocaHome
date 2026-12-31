@@ -300,3 +300,17 @@ test('listing form accepts a manually entered neighborhood when it is not in the
   assert.match(app, /listingNeighborhood\|\|listingNeighborhoodOther\.trim\(\)/)
   assert.match(app, /كتب الحي يدوياً/)
 })
+
+
+test('approved host status cannot be downgraded by a stale host application response', async () => {
+  const app = await read('../src/App.jsx')
+  assert.match(app, /setHostStatus\\(current=>current==='approved'\\?'approved':\\(data\\.status\\|\\|'pending'\\)\\)/)
+})
+
+test('hotel room categories reject duplicate names and invalid inventory, capacity or prices', async () => {
+  const app = await read('../src/App.jsx')
+  assert.match(app, /listingRoomTypes\\.some\\(room=>String\\(room\\.name\\|\\|'\\'\\)\\.trim\\(\\)\\.toLocaleLowerCase\\('fr'\\)===roomName\\)/)
+  assert.match(app, /roomUnits>10000/)
+  assert.match(app, /roomGuests>30/)
+  assert.match(app, /Number\\.isFinite\\(roomPrice\\)/)
+})
