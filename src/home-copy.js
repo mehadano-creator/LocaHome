@@ -74,6 +74,8 @@ export const homeCopy = {
     allListings:"Voir toutes les annonces",
     shareSelection:"Partager ma sélection",
     newListing:"Nouveau",
+    siteTitle:"LocaHome — Locations et séjours au Maroc",
+    siteDescription:"Trouvez des appartements, maisons, villas, hôtels et riads. Comparez les logements et envoyez une demande de réservation sur LocaHome.",
     },
   ar: {
     heroEyebrow:"إقامات وكراء · LOCAHOME",
@@ -150,6 +152,8 @@ export const homeCopy = {
     allListings:"عرض جميع الإعلانات",
     shareSelection:"مشاركة اختياراتي",
     newListing:"جديد",
+    siteTitle:"LocaHome — إقامات وكراء بالمغرب",
+    siteDescription:"اكتشف الشقق والمنازل والفيلات والفنادق والرياضات. قارن أماكن الإقامة وأرسل طلب الحجز عبر LocaHome.",
     },
   en: {
     heroEyebrow:"STAYS & RENTALS · LOCAHOME",
@@ -226,6 +230,8 @@ export const homeCopy = {
     allListings:"View all listings",
     shareSelection:"Share my selection",
     newListing:"New",
+    siteTitle:"LocaHome — Rentals and stays in Morocco",
+    siteDescription:"Discover apartments, homes, villas, hotels and riads. Compare stays and send a booking request with LocaHome.",
     },
   es: {
     heroEyebrow:"ALOJAMIENTOS Y ALQUILERES · LOCAHOME",
@@ -302,6 +308,8 @@ export const homeCopy = {
     allListings:"Ver todos los anuncios",
     shareSelection:"Compartir mi selección",
     newListing:"Nuevo",
+    siteTitle:"LocaHome — Alquileres y alojamientos en Marruecos",
+    siteDescription:"Descubre apartamentos, casas, villas, hoteles y riads. Compara alojamientos y envía una solicitud de reserva con LocaHome.",
     },
   de: {
     heroEyebrow:"UNTERKÜNFTE & MIETEN · LOCAHOME",
@@ -378,6 +386,8 @@ export const homeCopy = {
     allListings:"Alle Inserate ansehen",
     shareSelection:"Auswahl teilen",
     newListing:"Neu",
+    siteTitle:"LocaHome — Unterkünfte und Mietwohnungen in Marokko",
+    siteDescription:"Entdecke Apartments, Häuser, Villen, Hotels und Riads. Vergleiche Unterkünfte und sende eine Buchungsanfrage mit LocaHome.",
     },
   it: {
     heroEyebrow:"SOGGIORNI E AFFITTI · LOCAHOME",
@@ -454,5 +464,7 @@ export const homeCopy = {
     allListings:"Vedi tutti gli annunci",
     shareSelection:"Condividi la selezione",
     newListing:"Nuovo",
+    siteTitle:"LocaHome — Affitti e soggiorni in Marocco",
+    siteDescription:"Scopri appartamenti, case, ville, hotel e riad. Confronta gli alloggi e invia una richiesta di prenotazione con LocaHome.",
     }
 };
