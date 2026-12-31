@@ -13,7 +13,7 @@ function loadLeaflet(){
  }
  return leafletPromise
 }
-const money=(listing,formatPrice)=>{const value=listing.price_per_night??listing.price_per_month;const currency=listing.currency||'MAD';if(value===null||value===undefined||value==='')return 'Prix sur demande';return formatPrice?formatPrice(value,currency):new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(Number(value))+' '+currency}
+const money=(listing,formatPrice)=>{const value=listing.price_per_night??listing.price_per_day??listing.nightly_price??listing.price_per_month??listing.monthly_price??listing.price??listing.rent_price;const currency=listing.currency||'MAD';if(value===null||value===undefined||value==='')return 'Prix sur demande';const formatted=formatPrice?formatPrice(value,currency):new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(Number(value))+' '+currency;const period=listing.price_per_night!==undefined&&listing.price_per_night!==null?' / nuit':listing.price_per_day!==undefined&&listing.price_per_day!==null?' / jour':listing.price_per_month!==undefined&&listing.price_per_month!==null?' / mois':'';return formatted+period}
 const delay=(ms)=>new Promise(resolve=>setTimeout(resolve,ms))
 const cityIcons={
  'casablanca':'🏙️','الدار البيضاء':'🏙️','casa':'🏙️',
@@ -85,7 +85,7 @@ export default function MapSearch({listings=[],onSelectListing,formatPrice,focus
    if(!coords){if(index<items.length-1)await delay(100);continue}
    const [lat,lon]=coords
    const label=money(item,formatPrice)
-   const placeLabel=item.city||item.address||item.country||'LocaHome';const safe=(value)=>String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;').replace(/'/g,'&#39;');const icon=L.divIcon({className:'lh-price-marker-wrap',html:'<span class="lh-price-marker"><small>'+safe(placeLabel)+'</small><b>'+safe(label)+'</b></span>',iconSize:null,iconAnchor:[0,0]})
+   const placeLabel=item.city||item.address||item.country||'LocaHome';const safe=(value)=>String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;').replace(/'/g,'&#39;');const icon=L.divIcon({className:'lh-price-marker-wrap',html:'<span class="lh-price-marker"><small>'+safe(placeLabel)+'</small><b>'+safe(label)+'</b></span>',iconSize:[190,48],iconAnchor:[0,24]})
    const marker=L.marker([lat,lon],{icon,keyboard:true,title:(item.title||'Logement')+' · '+label});marker.listingId=String(item.id)
    const popup=document.createElement('div');popup.className='lh-map-popup'
    const title=document.createElement('strong');title.textContent=item.title||'Logement LocaHome';popup.appendChild(title)
