@@ -30,6 +30,7 @@ Deno.serve(async (req: Request) => {
 
   const authClient = createClient(supabaseUrl, anonKey, {
     auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { Authorization: authorization } },
   });
   const { data: authData, error: authError } = await authClient.auth.getUser(token);
   if (authError || !authData.user) return json({ error: "Invalid or expired session" }, 401);
@@ -56,6 +57,42 @@ Deno.serve(async (req: Request) => {
     role: item.role,
     parts: [{ text: item.text }],
   }));
+
+  // Search only public, published listings through the caller's RLS-scoped session.
+  const lastUserText = messages[messages.length - 1].text;
+  const wantsListingSearch = /\b(rent|rental|apartment|house|villa|studio|hotel|riad|room|flat|logement|location|appartement|maison|villa|studio|hôtel|riad|chambre|كراء|للإيجار|شقة|دار|فندق|رياض|بيت)\b/i.test(lastUserText);
+  let listingContext = "No live listing search was performed for this message.";
+  if (wantsListingSearch) {
+    const cityMatch = lastUserText.match(/(?:\\b(?:f|fi|in|at|à|a)\\s+|في\\s*)([\\p{L}\\p{M}'’-]{2,40})/iu);
+    const city = cityMatch?.[1]?.trim();
+    let listingQuery = authClient
+      .from("listings")
+      .select("title,listing_type,city,country,price_per_night,price_per_month,currency,bedrooms,bathrooms,max_guests")
+      .eq("status", "published")
+      .order("created_at", { ascending: false })
+      .limit(5);
+    if (city) listingQuery = listingQuery.ilike("city", `%${city}%`);
+    const { data: listings, error: listingError } = await listingQuery;
+    if (listingError) {
+      console.error("LocaHome AI listing search failed", listingError.message);
+      listingContext = "Live listing search is temporarily unavailable. Do not claim to have searched listings.";
+    } else if (listings?.length) {
+      listingContext = "Live published listings returned by the database (only these may be described as found):\n" +
+        listings.map((item: any, index: number) => {
+          const price = item.price_per_night != null
+            ? `${item.price_per_night} ${item.currency || "MAD"} per night`
+            : item.price_per_month != null
+              ? `${item.price_per_month} ${item.currency || "MAD"} per month`
+              : "price not specified";
+          return `${index + 1}. ${item.title} — ${item.listing_type}; ${item.city}, ${item.country}; ${price}; ${item.bedrooms} bedrooms; ${item.bathrooms} bathrooms; max ${item.max_guests} guests.`;
+        }).join("\\n");
+    } else {
+      listingContext = city
+        ? `No published listings matched ${city}. Suggest trying a nearby city or a different location; do not invent results.`
+        : "No published listings were returned. Ask the user for a city or area; do not invent results.";
+    }
+  }
+
   try {
     const response = await fetch(
       "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
@@ -70,7 +107,8 @@ Deno.serve(async (req: Request) => {
                 "Help with finding apartments, houses, villas, studios, hotels and riads, understanding booking requests, contacting hosts, creating listings, and using the platform.",
                 "Reply in the same language as the user. For Moroccan Darija, use simple Moroccan Darija in Arabic or Latin script matching the user.",
                 "Be concise, practical, friendly, and ask one question at a time when information is missing.",
-                "You cannot access the user's private account, live listing availability, bookings, payments, or identity documents. Never claim to have checked or changed them.",
+                "You cannot access the user's private account, bookings, payments, or identity documents. Never claim to have changed them. The live listing search context below may contain current published listing records, but it does not confirm date availability.",
+                "Live listing search context: " + listingContext,
                 "Never invent prices, availability, addresses, policies, or booking confirmations. Direct users to the listing and host to confirm details.",
                 "Never request passwords, API keys, payment card details, or identity document images. For account actions, guide the user to the secure LocaHome website.",
                 "For unrelated questions, briefly explain that you mainly help with LocaHome."
@@ -78,7 +116,7 @@ Deno.serve(async (req: Request) => {
             }],
           },
           contents,
-          generationConfig: { temperature: 0.4, maxOutputTokens: 550 },
+          generationConfig: { maxOutputTokens: 550 },
         }),
         signal: AbortSignal.timeout(25000),
       },
