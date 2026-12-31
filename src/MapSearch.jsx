@@ -86,7 +86,7 @@ export default function MapSearch({listings=[],onSelectListing,formatPrice,focus
    const [lat,lon]=coords
    const label=money(item,formatPrice)
    const placeLabel=item.city||item.address||item.country||'LocaHome';const safe=(value)=>String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;').replace(/'/g,'&#39;');const icon=L.divIcon({className:'lh-price-marker-wrap',html:'<span class="lh-price-marker"><small>'+safe(placeLabel)+'</small><b>'+safe(label)+'</b></span>',iconSize:null,iconAnchor:[0,0]})
-   const marker=L.marker([markerLat,markerLon],{icon,keyboard:true,title:(item.title||'Logement')+' · '+label});marker.listingId=String(item.id)
+   const marker=L.marker([lat,lon],{icon,keyboard:true,title:(item.title||'Logement')+' · '+label});marker.listingId=String(item.id)
    const popup=document.createElement('div');popup.className='lh-map-popup'
    const title=document.createElement('strong');title.textContent=item.title||'Logement LocaHome';popup.appendChild(title)
    const place=document.createElement('span');place.textContent=[item.city,item.country].filter(Boolean).join(', ');popup.appendChild(place)
@@ -95,7 +95,7 @@ export default function MapSearch({listings=[],onSelectListing,formatPrice,focus
    const approximate=!(item.latitude!==null&&item.latitude!==''&&item.longitude!==null&&item.longitude!=='');if(approximate){const note=document.createElement('small');note.textContent=t.approx;popup.appendChild(note)}
    const open=document.createElement('button');open.type='button';open.textContent=t.open;open.addEventListener('click',()=>onSelectListing?.(item));popup.appendChild(open)
    marker.bindPopup(popup,{closeButton:true,autoPan:true}).addTo(group);marker.on('click',()=>{});
-   bounds.push([markerLat,markerLon]);setLocatedCount(bounds.length)
+   bounds.push([lat,lon]);setLocatedCount(bounds.length)
    await delay(80)
   }
   if(bounds.length===1)map.setView(bounds[0],13)
