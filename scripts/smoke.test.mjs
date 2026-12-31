@@ -183,7 +183,9 @@ test('listing editor does not open with empty room or seasonal data after a quer
   const end = app.indexOf('function updateListingMapUrl', start)
   const loader = app.slice(start, end)
   assert.ok(loader.includes('roomResult.error||seasonResult.error'))
-  assert.ok(loader.includes('return}const roomRows=roomResult.data||[],seasonRows=seasonResult.data||[]'))
+  assert.ok(loader.includes('if(roomResult.error||seasonResult.error)throw roomResult.error||seasonResult.error'))
+  assert.ok(loader.includes('const roomRows=roomResult.data||[],seasonRows=seasonResult.data||[]'))
+  assert.ok(loader.includes('catch(error)'))
   assert.ok(loader.includes('setListingRoomTypes(roomRows);setListingSeasonalRates(seasonRows)'))
   assert.ok(loader.indexOf('roomResult.error') < loader.indexOf('setEditingListingId(item.id)'))
 })
@@ -462,4 +464,25 @@ test('LocaHome AI extracts attached Darija city names and searches Moroccan city
   assert.match(edge, /"كازا": \["Casablanca", "Casa", "كازا", "الدار البيضاء"\]/)
   assert.match(edge, /"مكناس": \["Meknes", "مكناس"\]/)
   assert.match(edge, /listingQuery\.or\(cityTerms\.map/)
+})
+
+
+test('host listings panel always recovers from listing, verification, or image loading failures', async () => {
+  const app = await read('../src/App.jsx')
+  const loader = app.slice(app.indexOf('async function openMyListings()'), app.indexOf('async function submitListingForReview'))
+  assert.match(loader, /try\{/)
+  assert.match(loader, /catch\(error\)/)
+  assert.match(loader, /setMyListingsError\(/)
+  assert.match(loader, /finally\{/)
+  assert.match(loader, /setMyListingsLoading\(false\)/)
+})
+
+test('editing a host listing reports load failures without opening an incomplete form', async () => {
+  const app = await read('../src/App.jsx')
+  const editor = app.slice(app.indexOf('async function startEditListing(item)'), app.indexOf('function updateListingMapUrl'))
+  assert.match(editor, /Promise\.all\(/)
+  assert.match(editor, /if\(roomResult\.error\|\|seasonResult\.error\)throw/)
+  assert.match(editor, /catch\(error\)/)
+  assert.match(editor, /لم يتم تغيير بياناته/)
+  assert.match(editor, /setHostOpen\(true\)/)
 })
