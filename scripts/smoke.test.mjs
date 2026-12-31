@@ -504,3 +504,12 @@ test('support tickets are cleared before loading a different account and on sign
   assert.match(loader, /setTicketNotice\(''\)/)
   assert.match(loader, /if \(!isAdmin\) query = query\.eq\('user_id', user\.id\)/)
 })
+
+
+test('mobile primary navigation remains visible and horizontally scrollable after final styles load', async () => {
+  const main = await read('../src/main.jsx')
+  const polish = await read('../src/locahome-pages-polish.css')
+  assert.match(main, /locahome-brand-system\.css[\s\S]*locahome-pages-polish\.css/)
+  assert.match(polish, /@media\(max-width:760px\)[\s\S]*#home \.nav>nav\{[\s\S]*display:flex!important/)
+  assert.match(polish, /overflow-x:auto/)
+})
