@@ -463,3 +463,24 @@ test('LocaHome AI extracts attached Darija city names and searches Moroccan city
   assert.match(edge, /"مكناس": \["Meknes", "مكناس"\]/)
   assert.match(edge, /listingQuery\.or\(cityTerms\.map/)
 })
+
+
+test('host listings panel always recovers from listing, verification, or image loading failures', async () => {
+  const app = await read('../src/App.jsx')
+  const loader = app.slice(app.indexOf('async function openMyListings()'), app.indexOf('async function submitListingForReview'))
+  assert.match(loader, /try\{/)
+  assert.match(loader, /catch\(error\)/)
+  assert.match(loader, /setMyListingsError\(/)
+  assert.match(loader, /finally\{/)
+  assert.match(loader, /setMyListingsLoading\(false\)/)
+})
+
+test('editing a host listing reports load failures without opening an incomplete form', async () => {
+  const app = await read('../src/App.jsx')
+  const editor = app.slice(app.indexOf('async function startEditListing(item)'), app.indexOf('function updateListingMapUrl'))
+  assert.match(editor, /Promise\.all\(/)
+  assert.match(editor, /if\(roomResult\.error\|\|seasonResult\.error\)throw/)
+  assert.match(editor, /catch\(error\)/)
+  assert.match(editor, /لم يتم تغيير بياناته/)
+  assert.match(editor, /setHostOpen\(true\)/)
+})
