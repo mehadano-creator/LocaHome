@@ -1,6 +1,6 @@
 const SUPABASE_URL = "https://jiedaiymjjyumjxwldao.supabase.co";
 const SUPABASE_KEY = "sb_publishable_4i0t2PmZldsM-9grZW8_MQ_1ycQJIZU";
-const SITE = "https://locahome.mehadano.workers.dev";
+const SITE = "https://www.locahome.app";
 const headers = { apikey: SUPABASE_KEY };
 
 const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({
