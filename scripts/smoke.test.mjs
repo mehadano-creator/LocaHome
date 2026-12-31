@@ -398,3 +398,14 @@ test('activity panels always release loading states and show recoverable errors 
     assert.ok(source.includes(setter), name + ' loader must reset loading state')
   }
 })
+
+
+test('support ticket lists are scoped to the signed-in user and requests recover from failures', async () => {
+  const globalFeatures = await read('../src/GlobalFeatures.jsx')
+  const platformTools = await read('../src/PlatformTools.jsx')
+  assert.match(globalFeatures, /if \(!isAdmin\) query = query\.eq\('user_id', user\.id\)/)
+  assert.match(globalFeatures, /finally \{\s*setTicketBusy\(false\)/)
+  assert.match(platformTools, /from\('support_tickets'\)[\s\S]*?\.eq\('user_id',user\.id\)/)
+  assert.match(platformTools, /catch\(error\)/)
+  assert.match(platformTools, /finally\{setBusy\(false\)\}/)
+})
