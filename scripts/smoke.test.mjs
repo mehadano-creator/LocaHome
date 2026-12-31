@@ -370,3 +370,12 @@ test('PWA service worker registers whether React mounts before or after window l
   assert.match(prompt, /addEventListener\('load',\s*registerServiceWorker/)
   assert.match(prompt, /removeEventListener\('load',\s*registerServiceWorker/)
 })
+
+test('destination explorer is visible and uses the already-published listings supplied by the app', async () => {
+  const features = await read('../src/GlobalGrowthFeatures.jsx')
+  const app = await read('../src/App.jsx')
+  assert.match(features, /<CityExplorer listings=\{listings\}/)
+  assert.match(features, /listings\.filter\(x => x\.city\)/)
+  assert.doesNotMatch(features, /listings\.filter\(x => x\.status === 'published' && x\.city\)/)
+  assert.match(app, /\.eq\('status','published'\)/)
+})
