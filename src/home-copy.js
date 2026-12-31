@@ -1,4 +1,3 @@
-export const homeCopy = {
   fr: {
     heroEyebrow:"LOCATIONS & SÉJOURS · LOCAHOME",
     heroTitle:"Votre prochain séjour commence ici.",
@@ -124,8 +123,6 @@ export const homeCopy = {
     accountNeedsSignup:"Pas encore de compte ?",
     siteTitle:"LocaHome — Locations et séjours au Maroc",
     siteDescription:"Trouvez des appartements, maisons, villas, hôtels et riads. Comparez les logements et envoyez une demande de réservation sur LocaHome.",
-    },
-
     "LOCAHOME VERIFIED":"LOCAHOME VÉRIFIÉ",
     "Vérifier mon logement":"Vérifier mon logement",
     "Ajoutez un justificatif de propriété, un mandat ou une autorisation de location. Les documents sont privés et visibles uniquement par l’administration autorisée.":"Ajoutez un justificatif de propriété, un mandat ou une autorisation de location. Les documents restent privés et réservés à l’administration autorisée.",
@@ -214,7 +211,10 @@ export const homeCopy = {
     "Note de résolution":"Note de résolution",
     "Résoudre le litige":"Résoudre le litige",
     "Aucun litige ouvert.":"Aucun litige ouvert.",
-    "Actualiser":"Actualiser",  ar: {
+    "Actualiser":"Actualiser",
+    },
+
+  ar: {
     heroEyebrow:"إقامات وكراء · LOCAHOME",
     heroTitle:"إقامتك القادمة تبدأ من هنا.",
     heroDescription:"من الشقق إلى الرياض، اكتشف مكاناً يناسب ذوقك وتواريخ سفرك.",
@@ -339,8 +339,6 @@ export const homeCopy = {
     accountNeedsSignup:"ليس لديك حساب بعد؟",
     siteTitle:"LocaHome — إقامات وكراء بالمغرب",
     siteDescription:"اكتشف الشقق والمنازل والفيلات والفنادق والرياضات. قارن أماكن الإقامة وأرسل طلب الحجز عبر LocaHome.",
-    },
-
     "LOCAHOME VERIFIED":"لوكا هوم موثّق",
     "Vérifier mon logement":"التحقق من مسكني",
     "Ajoutez un justificatif de propriété, un mandat ou une autorisation de location. Les documents sont privés et visibles uniquement par l’administration autorisée.":"أضف وثيقة الملكية أو تفويضاً أو ترخيصاً بالكراء. تبقى الوثائق خاصة ولا يطلع عليها إلا فريق الإدارة المخوّل.",
@@ -428,7 +426,10 @@ export const homeCopy = {
     "Note de résolution":"ملاحظة الحل",
     "Résoudre le litige":"حل النزاع",
     "Aucun litige ouvert.":"لا توجد نزاعات مفتوحة.",
-    "Actualiser":"تحديث",  en: {
+    "Actualiser":"تحديث",
+    },
+
+  en: {
     heroEyebrow:"STAYS & RENTALS · LOCAHOME",
     heroTitle:"Your next stay starts here.",
     heroDescription:"From city apartments to traditional riads, find a place that fits your plans and dates.",
@@ -553,8 +554,6 @@ export const homeCopy = {
     accountNeedsSignup:"Don't have an account yet?",
     siteTitle:"LocaHome — Rentals and stays in Morocco",
     siteDescription:"Discover apartments, homes, villas, hotels and riads. Compare stays and send a booking request with LocaHome.",
-    },
-
     "LOCAHOME VERIFIED":"LOCAHOME VERIFIED",
     "Vérifier mon logement":"Verify my property",
     "Ajoutez un justificatif de propriété, un mandat ou une autorisation de location. Les documents sont privés et visibles uniquement par l’administration autorisée.":"Upload proof of ownership, a mandate or rental authorization. Documents stay private and are visible only to authorized administrators.",
@@ -642,7 +641,10 @@ export const homeCopy = {
     "Note de résolution":"Resolution note",
     "Résoudre le litige":"Resolve dispute",
     "Aucun litige ouvert.":"No open disputes.",
-    "Actualiser":"Refresh",  es: {
+    "Actualiser":"Refresh",
+    },
+
+  es: {
     heroEyebrow:"ALOJAMIENTOS Y ALQUILERES · LOCAHOME",
     heroTitle:"Tu próxima estancia empieza aquí.",
     heroDescription:"De apartamentos urbanos a riads tradicionales, encuentra un lugar que encaje con tus planes y fechas.",
@@ -767,8 +769,6 @@ export const homeCopy = {
     accountNeedsSignup:"¿Aún no tienes cuenta?",
     siteTitle:"LocaHome — Alquileres y alojamientos en Marruecos",
     siteDescription:"Descubre apartamentos, casas, villas, hoteles y riads. Compara alojamientos y envía una solicitud de reserva con LocaHome.",
-    },
-
     "LOCAHOME VERIFIED":"LOCAHOME VERIFICADO",
     "Vérifier mon logement":"Verificar mi alojamiento",
     "Ajoutez un justificatif de propriété, un mandat ou une autorisation de location. Les documents sont privés et visibles uniquement par l’administration autorisée.":"Añade un justificante de propiedad, mandato o autorización de alquiler. Los documentos son privados y solo los ve el equipo autorizado.",
@@ -856,7 +856,10 @@ export const homeCopy = {
     "Note de résolution":"Nota de resolución",
     "Résoudre le litige":"Resolver disputa",
     "Aucun litige ouvert.":"No hay disputas abiertas.",
-    "Actualiser":"Actualizar",  de: {
+    "Actualiser":"Actualizar",
+    },
+
+  de: {
     heroEyebrow:"UNTERKÜNFTE & MIETEN · LOCAHOME",
     heroTitle:"Dein nächster Aufenthalt beginnt hier.",
     heroDescription:"Von Stadtwohnungen bis zu traditionellen Riads – finde eine Unterkunft, die zu deinen Plänen und Reisedaten passt.",
@@ -981,8 +984,6 @@ export const homeCopy = {
     accountNeedsSignup:"Noch kein Konto?",
     siteTitle:"LocaHome — Unterkünfte und Mietwohnungen in Marokko",
     siteDescription:"Entdecke Apartments, Häuser, Villen, Hotels und Riads. Vergleiche Unterkünfte und sende eine Buchungsanfrage mit LocaHome.",
-    },
-
     "LOCAHOME VERIFIED":"LOCAHOME VERIFIZIERT",
     "Vérifier mon logement":"Meine Unterkunft verifizieren",
     "Ajoutez un justificatif de propriété, un mandat ou une autorisation de location. Les documents sont privés et visibles uniquement par l’administration autorisée.":"Lade einen Eigentumsnachweis, eine Vollmacht oder eine Vermietungsgenehmigung hoch. Die Dokumente bleiben privat und sind nur für befugte Administratoren sichtbar.",
@@ -1070,7 +1071,10 @@ export const homeCopy = {
     "Note de résolution":"Lösungsnotiz",
     "Résoudre le litige":"Streitfall lösen",
     "Aucun litige ouvert.":"Keine offenen Streitfälle.",
-    "Actualiser":"Aktualisieren",  it: {
+    "Actualiser":"Aktualisieren",
+    },
+
+  it: {
     heroEyebrow:"SOGGIORNI E AFFITTI · LOCAHOME",
     heroTitle:"Il tuo prossimo soggiorno inizia qui.",
     heroDescription:"Dagli appartamenti in città ai riad tradizionali, trova un alloggio adatto ai tuoi programmi e alle tue date.",
@@ -1195,7 +1199,6 @@ export const homeCopy = {
     accountNeedsSignup:"Non hai ancora un account?",
     siteTitle:"LocaHome — Affitti e soggiorni in Marocco",
     siteDescription:"Scopri appartamenti, case, ville, hotel e riad. Confronta gli alloggi e invia una richiesta di prenotazione con LocaHome.",
-    }
     "LOCAHOME VERIFIED":"LOCAHOME VERIFICATO",
     "Vérifier mon logement":"Verifica il mio alloggio",
     "Ajoutez un justificatif de propriété, un mandat ou une autorisation de location. Les documents sont privés et visibles uniquement par l’administration autorisée.":"Carica una prova di proprietà, un mandato o un'autorizzazione all'affitto. I documenti restano privati e sono visibili solo agli amministratori autorizzati.",
@@ -1284,4 +1287,5 @@ export const homeCopy = {
     "Résoudre le litige":"Risolvi controversia",
     "Aucun litige ouvert.":"Nessuna controversia aperta.",
     "Actualiser":"Aggiorna",
+    }
 };
