@@ -60,7 +60,7 @@ Deno.serve(async (req: Request) => {
 
   // Search only public, published listings through the caller's RLS-scoped session.
   const lastUserText = messages[messages.length - 1].text;
-  const wantsListingSearch = /\b(rent|rental|apartment|house|villa|studio|hotel|riad|room|flat|logement|location|appartement|maison|villa|studio|hôtel|riad|chambre|كراء|للإيجار|شقة|دار|فندق|رياض|بيت)\b/i.test(lastUserText);
+  const wantsListingSearch = /(?:\b(?:rent|rental|apartment|house|villa|studio|hotel|riad|room|flat|logement|location|appartement|maison|villa|studio|hôtel|riad|chambre)\b|كراء|للإيجار|شقة|دار|فندق|رياض|بيت)/i.test(lastUserText);
   let listingContext = "No live listing search was performed for this message.";
   if (wantsListingSearch) {
     // Accept attached Darija forms such as "فكازا" and "fCasa".
