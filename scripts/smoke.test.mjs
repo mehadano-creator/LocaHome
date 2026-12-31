@@ -452,3 +452,12 @@ test('in-site LocaHome AI searches only published listings through the caller RL
   assert.match(edge, /Live listing search context/)
   assert.doesNotMatch(edge, /SUPABASE_SERVICE_ROLE_KEY/)
 })
+
+
+test('LocaHome AI extracts attached Darija city names and searches Moroccan city aliases', async () => {
+  const edge = await read('../supabase/functions/locahome-ai/index.ts')
+  assert.match(edge, /(?:\\b\(\?:fi\|f\|in\|at\|à\|a\)\\s\*\|\(\?:\^\|\\s\)ف\(\?:ي\)\?\\s\*)/)
+  assert.match(edge, /"كازا": \["Casablanca", "Casa", "كازا", "الدار البيضاء"\]/)
+  assert.match(edge, /"مكناس": \["Meknes", "مكناس"\]/)
+  assert.match(edge, /listingQuery\.or\(cityTerms\.map/)
+})
