@@ -409,3 +409,13 @@ test('support ticket lists are scoped to the signed-in user and requests recover
   assert.match(platformTools, /catch\(error\)/)
   assert.match(platformTools, /finally\{setBusy\(false\)\}/)
 })
+
+
+test('favorite buttons expose saved state and clear accessible labels', async () => {
+  const app = await read('../src/App.jsx')
+  const styles = await read('../src/styles.css')
+  assert.match(app, /className=\{favorites\.includes\(x\.id\)\?'is-favorite':''\}/)
+  assert.match(app, /aria-pressed=\{favorites\.includes\(x\.id\)\}/)
+  assert.match(app, /aria-label=\{favorites\.includes\(x\.id\)\?'Retirer des favoris':'Ajouter aux favoris'\}/)
+  assert.match(styles, /\.cover button\.is-favorite/)
+})
