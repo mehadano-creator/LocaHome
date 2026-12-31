@@ -92,3 +92,52 @@ export function SharedWishlistPreview({ supabase }) {
   const closeSharedWishlist = () => { const u = new URL(window.location.href); u.searchParams.delete('wishlist'); window.history.replaceState({},'',u.pathname+u.search+u.hash); window.location.reload() }
   return <div className="backdrop"><section className="dialog listings-dialog"><button className="close" type="button" aria-label="Fermer" onClick={closeSharedWishlist}>×</button><small>SÉLECTION PARTAGÉE</small><h2>Logements partagés avec vous</h2>{rows.length?rows.map(x=><article className="ticket-row" key={x.id}><b>{x.title}</b><span>{x.city}, {x.country}</span><strong>{x.price_per_night||x.price_per_month||'Prix sur demande'} {x.currency||'MAD'}</strong></article>):<p>Chargement des annonces ou sélection indisponible.</p>}<button className="outline wide" onClick={closeSharedWishlist}>Fermer</button></section></div>
 }
+
+
+export function LocaHomeAI({ supabase, user }) {
+  const [open, setOpen] = useState(false)
+  const [draft, setDraft] = useState('')
+  const [messages, setMessages] = useState([])
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function send(e) {
+    e.preventDefault()
+    const text = draft.trim()
+    if (!text || busy) return
+    if (!user) { setError('Connectez-vous à votre compte pour utiliser LocaHome AI.'); return }
+    if (!supabase) { setError('Le service LocaHome AI est momentanément indisponible.'); return }
+    const next = [...messages, { role: 'user', text }]
+    setMessages(next)
+    setDraft('')
+    setBusy(true)
+    setError('')
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke('locahome-ai', {
+        body: { messages: next.slice(-12).map(item => ({ role: item.role, text: item.text })) }
+      })
+      if (invokeError) throw invokeError
+      if (!data?.reply) throw new Error('Réponse indisponible. Réessayez dans un instant.')
+      setMessages(rows => [...rows, { role: 'assistant', text: data.reply }])
+    } catch (err) {
+      setError(err?.message || 'Impossible de contacter LocaHome AI. Réessayez.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return <div className="lh-ai-widget">
+    {open && <section className="lh-ai-panel" aria-label="Assistant LocaHome AI">
+      <header><div><small>VOTRE ASSISTANT</small><b>LocaHome AI</b><span>Location · logements · plateforme</span></div><button type="button" aria-label="Fermer l’assistant" onClick={() => setOpen(false)}>×</button></header>
+      <div className="lh-ai-messages" aria-live="polite">
+        {!messages.length && <p className="lh-ai-welcome">Bonjour ! Je peux vous aider à chercher un logement, comprendre les réservations ou utiliser LocaHome. Comment puis-je vous aider ?</p>}
+        {messages.map((item, index) => <p key={index} className={'lh-ai-message ' + item.role}>{item.text}</p>)}
+        {busy && <p className="lh-ai-thinking">LocaHome AI réfléchit…</p>}
+      </div>
+      {error && <p className="lh-ai-error" role="alert">{error}</p>}
+      <form onSubmit={send}><input value={draft} onChange={e => setDraft(e.target.value)} maxLength={2000} placeholder="Écrivez votre question…" aria-label="Votre question à LocaHome AI"/><button type="submit" disabled={busy || !draft.trim()}>{busy ? '…' : 'Envoyer'}</button></form>
+      <small className="lh-ai-disclaimer">L’assistant peut se tromper. Vérifiez les prix et disponibilités auprès de l’hôte.</small>
+    </section>}
+    <button className="lh-ai-launcher" type="button" aria-expanded={open} aria-label={open ? 'Fermer LocaHome AI' : 'Ouvrir LocaHome AI'} onClick={() => setOpen(value => !value)}>{open ? '×' : '✦'}<span>{open ? 'Fermer' : 'LocaHome AI'}</span></button>
+  </div>
+}

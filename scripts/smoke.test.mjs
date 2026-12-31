@@ -428,3 +428,17 @@ test('favorite updates prevent duplicate clicks and always clear pending state',
   assert.match(app, /finally\{setFavoriteBusy\(v=>v\.filter\(id=>id!==item\.id\)\)\}/)
   assert.match(app, /disabled=\{favoriteBusy\.includes\(x\.id\)\}/)
 })
+
+
+test('in-site LocaHome AI has a secure function client and accessible chat controls', async () => {
+  const app = await read('../src/App.jsx')
+  const features = await read('../src/GlobalFeatures.jsx')
+  const edge = await read('../supabase/functions/locahome-ai/index.ts')
+  const styles = await read('../src/styles.css')
+  assert.match(app, /<LocaHomeAI supabase=\{supabase\} user=\{user\}\/>/)
+  assert.match(features, /functions\.invoke\('locahome-ai'/)
+  assert.match(features, /aria-live="polite"/)
+  assert.match(edge, /auth\.getUser\(token\)/)
+  assert.match(edge, /GEMINI_API_KEY/)
+  assert.match(styles, /\.lh-ai-widget/)
+})
