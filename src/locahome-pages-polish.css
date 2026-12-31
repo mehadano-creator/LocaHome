@@ -136,3 +136,34 @@
 @media(prefers-reduced-motion:reduce){
   .space-dashboard *,.backdrop>.dialog *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* Mobile primary navigation: override the legacy brand-system hide rule. */
+@media(max-width:760px){
+  #home .nav>nav{
+    display:flex!important;
+    flex:1 0 100%!important;
+    width:100%;
+    min-width:0;
+    gap:8px;
+    overflow-x:auto;
+    overflow-y:hidden;
+    padding:5px 1px 7px;
+    white-space:nowrap;
+    scrollbar-width:thin;
+  }
+  #home .nav>nav a{
+    display:inline-flex;
+    flex:0 0 auto;
+    align-items:center;
+    min-height:36px;
+    padding:8px 12px;
+    border:1px solid #E7E3EB;
+    border-radius:999px;
+    font-size:11px;
+  }
+}
+@media(max-width:390px){
+  #home .nav>nav{gap:6px}
+  #home .nav>nav a{padding:7px 10px;font-size:10px}
+}
