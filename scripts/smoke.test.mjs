@@ -513,3 +513,18 @@ test('mobile primary navigation remains visible and horizontally scrollable afte
   assert.match(polish, /@media\(max-width:760px\)[\s\S]*#home \.nav>nav\{[\s\S]*display:flex!important/)
   assert.match(polish, /overflow-x:auto/)
 })
+
+
+test('production SEO canonical URLs use the branded custom domain consistently', async () => {
+  const html = await read('../index.html')
+  const worker = await read('../worker.js')
+  const generator = await read('../scripts/generate-seo-pages.mjs')
+  const robots = await read('../public/robots.txt')
+  const domain = 'https://www.locahome.app'
+  assert.match(html, new RegExp('canonical[^\\n]*' + domain.replaceAll('.', '\\\\.')))
+  assert.match(html, new RegExp('"url":"' + domain.replaceAll('.', '\\\\.') + '/"'))
+  assert.match(worker, new RegExp('const SITE = "' + domain.replaceAll('.', '\\\\.') + '"'))
+  assert.match(generator, new RegExp("const baseUrl = '" + domain.replaceAll('.', '\\\\.') + "'"))
+  assert.match(robots, new RegExp('Sitemap: ' + domain.replaceAll('.', '\\\\.') + '/sitemap.xml'))
+  assert.doesNotMatch(html + worker + generator + robots, /locahome\\.mehadano\\.workers\\.dev/)
+})
