@@ -19,7 +19,11 @@ export function LocaHomePlus({ supabase, user, bookings = [], isAdmin = false })
   const completedCount = Math.max(rewardCount, completed.length)
   const points = completedCount * 50
   async function loadSupport() {
-    if (!user || !supabase) return
+    setTickets([])
+    if (!user || !supabase) {
+      setTicketNotice('')
+      return
+    }
     try {
       let query = supabase.from('support_tickets').select('id,subject,message,status,admin_note,created_at,booking_id').order('created_at',{ascending:false}).limit(20)
       if (!isAdmin) query = query.eq('user_id', user.id)
