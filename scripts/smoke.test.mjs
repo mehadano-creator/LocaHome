@@ -419,3 +419,12 @@ test('favorite buttons expose saved state and clear accessible labels', async ()
   assert.match(app, /aria-label=\{favorites\.includes\(x\.id\)\?'Retirer des favoris':'Ajouter aux favoris'\}/)
   assert.match(styles, /\.cover button\.is-favorite/)
 })
+
+
+test('favorite updates prevent duplicate clicks and always clear pending state', async () => {
+  const app = await read('../src/App.jsx')
+  assert.match(app, /favoriteBusy\.includes\(item\.id\)/)
+  assert.match(app, /setFavoriteBusy\(v=>\[\.\.\.v,item\.id\]\)/)
+  assert.match(app, /finally\{setFavoriteBusy\(v=>v\.filter\(id=>id!==item\.id\)\)\}/)
+  assert.match(app, /disabled=\{favoriteBusy\.includes\(x\.id\)\}/)
+})
