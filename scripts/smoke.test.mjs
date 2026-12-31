@@ -442,3 +442,13 @@ test('in-site LocaHome AI has a secure function client and accessible chat contr
   assert.match(edge, /GEMINI_API_KEY/)
   assert.match(styles, /\.lh-ai-widget/)
 })
+
+
+test('in-site LocaHome AI searches only published listings through the caller RLS session', async () => {
+  const edge = await read('../supabase/functions/locahome-ai/index.ts')
+  assert.match(edge, /global: \{ headers: \{ Authorization: authorization \} \}/)
+  assert.match(edge, /from\("listings"\)/)
+  assert.match(edge, /eq\("status", "published"\)/)
+  assert.match(edge, /Live listing search context/)
+  assert.doesNotMatch(edge, /SUPABASE_SERVICE_ROLE_KEY/)
+})
