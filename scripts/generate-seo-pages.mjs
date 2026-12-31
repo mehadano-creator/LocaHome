@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
-const baseUrl = 'https://locahome.mehadano.workers.dev'
+const baseUrl = 'https://www.locahome.app'
 const cities = {
   'Agadir':['Talborjt','Founty','Sonaba','Haut Founty','Cité Suisse','Hay Mohammadi','Anza','Bensergao','Tilila','Dakhla'],
   'Al Hoceïma':['Centre Ville','Mirador','Quemado','Sfiha'],
