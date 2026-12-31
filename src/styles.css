@@ -1087,3 +1087,20 @@ footer .social-links a:hover{transform:translateY(-2px)}
 .lh-ai-panel form button:disabled{opacity:.55;cursor:not-allowed}
 .lh-ai-disclaimer{padding:0 12px 10px;color:var(--muted,#717171);font-size:9px;text-align:center}
 @media(max-width:520px){.lh-ai-widget{right:12px;bottom:12px}.lh-ai-panel{right:-2px;bottom:58px;width:calc(100vw - 24px);height:min(520px,calc(100dvh - 95px))}.lh-ai-launcher{padding:11px 15px}}
+
+/* LocaHome violet palette consistency */
+:root{--p:#7c3aed;--p-dark:#6d28d9;--lh-navy:#101d2c;--lh-mint:#7c3aed;--lh-mint-deep:#6d28d9}
+.primary:hover:not(:disabled){background:linear-gradient(135deg,#8b5cf6,#6d28d9);box-shadow:0 8px 20px rgba(124,58,237,.22)}
+.benefits i,.space-grid>button i{background:#ede9fe;color:#6d28d9}
+.owner-placeholder{color:#6d28d9}
+.lh-progress i,.analytics-track i{background:linear-gradient(90deg,#7c3aed,#6d28d9)}
+#home :where(input,select,textarea){accent-color:#7c3aed}
+#home .benefits i{background:#ede9fe;color:#6d28d9}
+.dark-mode .cat-list button.chosen,.dark-mode .cat-list button:hover{background:#38265a;border-color:#7651b8;color:#ddd0ff}
+.dark-mode .owner-placeholder,.dark-mode .space-avatar{background:#38265a;color:#ddd0ff}
+.dark-mode .detail-note,.dark-mode .message,.dark-mode .verified-stay-label,.dark-mode .seasonal-discount-note{background:#38265a;color:#ddd0ff;border-color:#7651b8}
+.dark-mode .empty{border-color:#7651b8}
+.dark-mode .bubble{background:#293044;color:#edf4f2}
+.dark-mode .bubble.mine{background:#4b3476;color:#fff}
+.dark-mode .theme-toggle{color:#ddd0ff}
+.status-published{background:#ede9fe;color:#6d28d9}
