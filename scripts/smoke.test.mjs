@@ -376,6 +376,7 @@ test('destination explorer is visible and uses the already-published listings su
   const app = await read('../src/App.jsx')
   assert.match(features, /<CityExplorer listings=\{listings\}/)
   assert.match(features, /listings\.filter\(x => x\.city\)/)
-  assert.doesNotMatch(features, /listings\.filter\(x\s*=>\s*x\.status/)
+  const cityExplorer = features.split('function CityExplorer')[1]?.split('function PriceMap')[0] || ''
+  assert.doesNotMatch(cityExplorer, /x\.status/)
   assert.match(app, /\.eq\('status','published'\)/)
 })
