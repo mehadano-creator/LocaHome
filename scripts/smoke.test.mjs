@@ -312,7 +312,7 @@ test('hotel room categories reject duplicate names and invalid inventory, capaci
   assert.ok(app.includes("listingRoomTypes.some(room=>String(room.name||'').trim().toLocaleLowerCase('fr')===roomName)"))
   assert.match(app, /roomUnits>10000/)
   assert.match(app, /roomGuests>30/)
-  assert.match(app, /Number\\.isFinite\\(roomPrice\\)/)
+  assert.ok(app.includes('Number.isFinite(roomPrice)'))
 })
 
 
