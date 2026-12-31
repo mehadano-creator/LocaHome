@@ -602,3 +602,29 @@ test('light mode overrides legacy dark dashboard surfaces in dialogs and forms',
   assert.ok(styles.includes('#home:not(.dark-mode) .profile-cover'))
   assert.ok(styles.includes('#home:not(.dark-mode) .bubble.mine'))
 })
+
+
+test('host analytics and super-admin moderation labels are translated in every supported locale', async () => {
+  const app = await read('../src/App.jsx')
+  const copy = await read('../src/home-copy.js')
+  const styles = await read('../src/locahome-visual-refresh.css')
+  const keys = [
+    'Super Admin · Validation et contrôle','Vérifications d’identité','Demandes hôtes',
+    'Logements','Signalements','Publications · Validation','Comptes utilisateurs',
+    'Réservations récentes','Journal de contrôle','Litiges de réservation',
+    'Valider l’identité','Approuver l’hôte','Valider le logement','Accepter et publier',
+    'Classer sans suite','Résoudre le litige','Note de traitement','Note de résolution',
+    'Statistiques de mon activité','Activité des 6 derniers mois','Actualiser les statistiques',
+    'Aucun dossier d’identité en attente.','Aucune demande hôte en attente.',
+    'Aucun logement en attente de vérification.','Aucun signalement ouvert.'
+  ]
+  for (const key of keys) {
+    const escaped = key.replace(/[.*+?^$()|[\]\\]/g, '\\$&')
+    assert.equal((copy.match(new RegExp('^\\s{4}"' + escaped + '":', 'gm')) || []).length, 6, key)
+  }
+  for (const label of ['Super Admin · Validation et contrôle','Vérifications d’identité','Demandes hôtes','Signalements','Publications · Validation','Réservations récentes','Journal de contrôle','Litiges de réservation','Valider l’identité','Approuver l’hôte','Valider le logement','Accepter et publier']) {
+    assert.ok(app.includes('t("' + label + '")'), label + ' should be rendered through the locale dictionary')
+  }
+  assert.ok(styles.includes('.admin-dialog>.admin-summary'))
+  assert.ok(styles.includes('@media(max-width:640px)'))
+})
