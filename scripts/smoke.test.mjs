@@ -494,3 +494,13 @@ test('editing an apartment or other non-hotel rental does not depend on hotel in
   assert.match(editor, /\['hotel','riad'\]\.includes\(item\.listing_type\)\?await Promise\.all/)
   assert.match(editor, /\):\[\{data:\[\],error:null\},\{data:\[\],error:null\}\]/)
 })
+
+
+test('support tickets are cleared before loading a different account and on sign-out', async () => {
+  const features = await read('../src/GlobalFeatures.jsx')
+  const loader = features.slice(features.indexOf('async function loadSupport()'), features.indexOf('async function loadCoupons()'))
+  assert.match(loader, /setTickets\(\[\]\)/)
+  assert.match(loader, /if \(!user \|\| !supabase\)/)
+  assert.match(loader, /setTicketNotice\(''\)/)
+  assert.match(loader, /if \(!isAdmin\) query = query\.eq\('user_id', user\.id\)/)
+})
