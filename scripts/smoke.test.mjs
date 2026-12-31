@@ -349,3 +349,16 @@ test('host decision only updates a still-pending booking request', async () => {
   assert.ok(handler.includes('.update({status})'))
   assert.ok(handler.includes('if(!data)'))
 })
+
+
+test('account activity queries are scoped to the signed-in user and favorites can be shared', async () => {
+  const app = await read('../src/App.jsx')
+  const globalFeatures = await read('../src/GlobalFeatures.jsx')
+  assert.match(app, /from\('notifications'\)[\s\S]*?\.eq\('user_id',user\.id\)/)
+  assert.match(app, /from\('bookings'\)[\s\S]*?\.or\('guest_id\.eq\.'\+user\.id\+',host_id\.eq\.'\+user\.id\)/)
+  assert.match(app, /from\('favorites'\)[\s\S]*?if\(error\)\{setFavoriteError/)
+  assert.match(app, /function shareFavorites\(\)/)
+  assert.match(app, /searchParams\.set\('wishlist'/)
+  assert.match(app, /<SharedWishlistPreview supabase=\{publicSupabase\}\/>/)
+  assert.match(globalFeatures, /export function SharedWishlistPreview/)
+})
