@@ -521,11 +521,11 @@ async function sendBookingEmail(bookingId){if(!supabase||!bookingId)return;try{c
    </div>
   </aside>
   <div className="space-main">
-   <div className="space-mobile-topbar"><Brand t={t}/><button onClick={()=>{setSpaceOpen(false);setProfileMessage('');setProfileOpen(true)}} aria-label="Mon profil"><AppIcon name="user"/></button></div>
+   <div className="space-mobile-topbar"><Brand t={t}/><button onClick={()=>{setSpaceOpen(false);setProfileMessage('');setProfileOpen(true)}} aria-label={t('quickProfileTitle')}><AppIcon name="user"/></button></div>
    <header className="space-hero-banner" style={{'--space-hero-image':"url('https://images.unsplash.com/photo-1539020140153-e479b8c22e70?auto=format&fit=crop&w=1600&q=85')"}}>
     <div className="space-hero-copy"><small>{t('spaceEyebrow')}</small><h2>{t('spaceTitle')}</h2><p>{t('spaceDescription')}</p><button onClick={()=>{setSpaceOpen(false);document.getElementById('stays')?.scrollIntoView({behavior:'smooth'})}}>{t('exploreNow')} <AppIcon name="arrow" size={16}/></button></div>
    </header>
-   <div className="space-profile-strip"><div className="space-avatar">{profile.avatar_url?<img src={profile.avatar_url} alt="Photo de profil"/>:(profile.full_name||user.email||'U').trim().charAt(0).toUpperCase()}</div><div className="space-profile-copy"><b>{profile.full_name||'Complétez votre profil'}</b><small>{identityStatus==='verified'?t('identityVerified'):identityRequestStatus==='pending'?t('identityPending'):t('identityIncomplete')}</small></div><button onClick={()=>{setSpaceOpen(false);setProfileMessage('');setProfileOpen(true)}}>Mon profil <AppIcon name="arrow" size={15}/></button></div>
+   <div className="space-profile-strip"><div className="space-avatar">{profile.avatar_url?<img src={profile.avatar_url} alt="Photo de profil"/>:(profile.full_name||user.email||'U').trim().charAt(0).toUpperCase()}</div><div className="space-profile-copy"><b>{profile.full_name||t('completeProfile')}</b><small>{identityStatus==='verified'?t('identityVerified'):identityRequestStatus==='pending'?t('identityPending'):t('identityIncomplete')}</small></div><button onClick={()=>{setSpaceOpen(false);setProfileMessage('');setProfileOpen(true)}}}>{t('quickProfileTitle')} <AppIcon name="arrow" size={15}/></button></div>
    <section className="space-quick-section">
     <div className="space-section-heading"><div><small>{t('servicesEyebrow')}</small><h3><AppIcon name="sparkles" size={19}/> {t('quickAccess')}</h3></div></div>
     <div className="space-quick-grid">
@@ -546,18 +546,18 @@ async function sendBookingEmail(bookingId){if(!supabase||!bookingId)return;try{c
      </button>)):<div className="space-empty-mini">{t('noListings')}</div>}
     </article>
     <article className="space-booking-panel">
-     <div className="space-panel-heading"><h3><AppIcon name="calendar" size={18}/> {t('bookingsTitle')}</h3><button onClick={()=>{setSpaceOpen(false);openBookings()}}>Voir tout <AppIcon name="arrow" size={14}/></button></div>
+     <div className="space-panel-heading"><h3><AppIcon name="calendar" size={18}/> {t('bookingsTitle')}</h3><button onClick={()=>{setSpaceOpen(false);openBookings()}}}>{t('seeAll')} <AppIcon name="arrow" size={14}/></button></div>
      {myBookings.length?myBookings.slice(0,3).map(booking=>{const item=listings.find(x=>x.id===booking.listing_id);return <button className="space-booking-row" key={booking.id} onClick={()=>{setSpaceOpen(false);openBookings()}}><img src={item?.imageUrl||photo} alt="Logement réservé"/><span><b>{booking.check_in?new Date(booking.check_in+'T00:00:00').toLocaleDateString('fr-FR',{day:'2-digit',month:'short'}):'Date à confirmer'} – {booking.check_out?new Date(booking.check_out+'T00:00:00').toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'}):''}</b><small>{booking.listings?.title||item?.title||'Logement LocaHome'}</small></span><em className={booking.status==='confirmed'?'is-confirmed':'is-pending'}>{booking.status==='confirmed'?'Confirmée':booking.status==='pending'?'En attente':booking.status||'En cours'}</em></button>}):<div className="space-empty-mini">{t('noBookings')}<button onClick={()=>{setSpaceOpen(false);document.getElementById('stays')?.scrollIntoView({behavior:'smooth'})}}>{t('exploreNow')}</button></div>}
     </article>
    </section>
    <section className="space-security-banner"><div className="space-security-icon"><AppIcon name="shield" size={30}/></div><div><b>{t('securityTitle')}</b><small>{t('securityBody')}</small></div><button onClick={()=>{setSpaceOpen(false);setProfileMessage('');setProfileOpen(true)}}>{t('learnMore')} <AppIcon name="arrow" size={14}/></button></section>
    <div className="space-footer-mini"><span>© 2026 LocaHome. Tous droits réservés.</span><span>{t('supportLine')} · 0773237753</span></div>
    <nav className="space-mobile-nav" aria-label="Navigation mobile">
-    <button onClick={()=>setSpaceOpen(false)}><AppIcon name="home"/><small>Accueil</small></button>
-    <button onClick={()=>{setSpaceOpen(false);document.getElementById('stays')?.scrollIntoView({behavior:'smooth'})}}><AppIcon name="search"/><small>Recherche</small></button>
-    <button onClick={()=>{setSpaceOpen(false);setShowFavorites(true);setCategory('Tous');document.getElementById('stays')?.scrollIntoView({behavior:'smooth'})}}><AppIcon name="heart"/><small>Favoris</small></button>
+    <button onClick={()=>setSpaceOpen(false)}><AppIcon name="home"/><small>{t("Home")}</small></button>
+    <button onClick={()=>{setSpaceOpen(false);document.getElementById('stays')?.scrollIntoView({behavior:'smooth'})}}><AppIcon name="search"/><small>{t("Search")}</small></button>
+    <button onClick={()=>{setSpaceOpen(false);setShowFavorites(true);setCategory('Tous');document.getElementById('stays')?.scrollIntoView({behavior:'smooth'})}}><AppIcon name="heart"/><small>{t("Favorites")}</small></button>
     <button onClick={()=>{setSpaceOpen(false);openMessages()}}><AppIcon name="messages"/><small>{t("Messages")}</small></button>
-    <button onClick={()=>{setSpaceOpen(false);setProfileMessage('');setProfileOpen(true)}}><AppIcon name="user"/><small>Profil</small></button>
+    <button onClick={()=>{setSpaceOpen(false);setProfileMessage('');setProfileOpen(true)}}><AppIcon name="user"/><small>{t("quickProfileTitle")}</small></button>
    </nav>
   </div>
  </section>
