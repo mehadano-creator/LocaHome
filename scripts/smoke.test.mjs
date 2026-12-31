@@ -590,3 +590,15 @@ test('account navigation and key dialogs are localized across all six supported 
   assert.ok(styles.includes('max-height:calc(100dvh - 16px)'))
   assert.ok(styles.includes('@media(hover:hover)'))
 })
+
+
+test('light mode overrides legacy dark dashboard surfaces in dialogs and forms', async () => {
+  const styles = await read('../src/locahome-visual-refresh.css')
+  const dashboard = await read('../src/dashboard.css')
+  assert.ok(dashboard.includes('background:linear-gradient(150deg,#111d32'))
+  assert.ok(styles.includes('#home:not(.dark-mode) :where(.dialog,.listings-dialog,.listing-detail,.admin-dialog,.host-dialog,.profile-dialog,.analytics-dialog,.billing-dialog)'))
+  assert.ok(styles.includes('background:#fff!important'))
+  assert.ok(styles.includes('#home:not(.dark-mode) .thread'))
+  assert.ok(styles.includes('#home:not(.dark-mode) .profile-cover'))
+  assert.ok(styles.includes('#home:not(.dark-mode) .bubble.mine'))
+})
