@@ -555,3 +555,20 @@ test('homepage visual refresh keeps six locales, new photography and responsive 
   assert.ok(styles.includes('#home[dir="rtl"]'))
   assert.ok(styles.includes('@media(max-width:760px)'))
 })
+
+
+test('listing cards use distinct type-specific photography only when no owner photo exists', async () => {
+  const app = await read('../src/App.jsx')
+  assert.match(app, /const listingFallbackPhotos = \{/)
+  for (const kind of ['apartment','house','villa','studio','hotel','student']) {
+    assert.match(app, new RegExp('\\b' + kind + ': \\'https://images\\.unsplash\\.com/'))
+  }
+  assert.match(app, /const listingPhoto = item =>/)
+  assert.match(app, /if \(\/hotel\|riad/)
+  assert.match(app, /if \(\/villa\|palace/)
+  assert.match(app, /if \(\/student\|etudiant/)
+  assert.match(app, /src=\{x\.imageUrl\|\|listingPhoto\(x\)\}/)
+  assert.match(app, /src=\{item\.imageUrl\|\|listingPhoto\(item\)\}/)
+  assert.match(app, /src=\{item\?\.imageUrl\|\|listingPhoto\(item\)\}/)
+  assert.match(app, /const imageFallback = event =>/)
+})
