@@ -572,3 +572,21 @@ test('listing cards use distinct type-specific photography only when no owner ph
   assert.match(app, /src=\{item\?\.imageUrl\|\|listingPhoto\(item\)\}/)
   assert.match(app, /const imageFallback = event =>/)
 })
+
+
+test('account navigation and key dialogs are localized across all six supported languages', async () => {
+  const app = await read('../src/App.jsx')
+  const copy = await read('../src/home-copy.js')
+  const styles = await read('../src/locahome-visual-refresh.css')
+  for (const key of ['navPersonalSpace','navDashboard','navListings','navBookings','navMessages','navFavorites','navProfile','navSupport','navBilling','navAppearance','profileCover','profilePhoto','billingHeading','listingReport','reportReason','verifyDocuments','submitVerification','openPhotos','reviewRating','leaveReview','loginTitle','signupTitle']) {
+    assert.equal((copy.match(new RegExp('^\\s{4}' + key + ':', 'gm')) || []).length, 6, key + ' should exist in every locale')
+  }
+  for (const key of ['navPersonalSpace','navDashboard','navListings','navBookings','navMessages','navFavorites','navProfile','navSupport','navBilling','navAppearance','billingHeading','listingReport','reportReason','verifyDocuments','openPhotos','reviewRating','leaveReview']) {
+    assert.ok(app.includes('t("' + key + '")') || app.includes("t('" + key + "')"), key + ' should be used in the app')
+  }
+  assert.ok(app.includes('onError={imageFallback}'))
+  assert.ok(app.includes('loading="lazy" decoding="async" onError={imageFallback}'))
+  assert.ok(styles.includes(':focus-visible'))
+  assert.ok(styles.includes('max-height:calc(100dvh - 16px)'))
+  assert.ok(styles.includes('@media(hover:hover)'))
+})

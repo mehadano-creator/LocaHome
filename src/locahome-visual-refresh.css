@@ -126,3 +126,97 @@
  #home .hero-content{padding-right:42px}
  #home[dir="rtl"] .hero-content{padding-left:22px;padding-right:22px}
 }
+
+
+/* Final interaction polish: readable dialogs, predictable form controls and keyboard focus. */
+#home :where(button,a,input,select,textarea,[role="button"]):focus-visible{
+  outline:3px solid rgba(124,58,237,.48);
+  outline-offset:3px;
+}
+#home :where(button,a){-webkit-tap-highlight-color:transparent}
+#home button:disabled{cursor:not-allowed;opacity:.58}
+#home .card{
+  overflow:hidden;
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+}
+@media(hover:hover){
+  #home .card:hover{
+    transform:translateY(-4px);
+    border-color:#d9c4f4;
+    box-shadow:0 16px 38px rgba(35,18,54,.11);
+  }
+  #home .space-quick-grid>button:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(30,15,48,.1)}
+}
+#home .cover img,#home .detail-photo,#home .lh-gallery-thumbs img,
+#home .space-feature-listing img,#home .space-booking-row img{
+  display:block;
+  background:#f3e8ff;
+}
+#home .detail-photo{width:100%;max-height:420px;aspect-ratio:16/9;object-fit:cover}
+#home .lh-gallery-thumbs img{width:100%;height:100%;object-fit:cover}
+#home .backdrop{
+  padding:clamp(10px,2.5vw,28px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  align-items:flex-start;
+}
+#home .backdrop>.dialog,
+#home .backdrop>.listings-dialog,
+#home .backdrop>.listing-detail,
+#home .backdrop>.admin-dialog,
+#home .backdrop>.profile-dialog,
+#home .backdrop>.host-dialog,
+#home .backdrop>.billing-dialog{
+  max-height:calc(100dvh - 32px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#c4a3f5 transparent;
+}
+#home :where(.dialog,.listings-dialog,.listing-detail,.admin-dialog,.profile-dialog,.host-dialog,.billing-dialog) :where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea){
+  min-height:44px;
+  max-width:100%;
+  border-radius:11px;
+}
+#home :where(.dialog,.listings-dialog,.admin-dialog,.profile-dialog,.host-dialog,.billing-dialog) form>button,
+#home :where(.dialog,.listings-dialog,.admin-dialog,.profile-dialog,.host-dialog,.billing-dialog) .wide{
+  min-height:46px;
+}
+#home .language-picker select{max-width:116px}
+#home[dir="rtl"] .language-picker select{direction:rtl}
+#home .space-mobile-nav button{min-width:0}
+#home .space-mobile-nav small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#home .space-sidebar .space-side-link{min-height:43px}
+#home .space-profile-strip{gap:12px}
+#home .space-profile-copy{min-width:0}
+#home .space-profile-copy b,#home .space-profile-copy small{overflow-wrap:anywhere}
+#home .space-footer-mini{flex-wrap:wrap;gap:8px 18px}
+#home.dark-mode .backdrop>.dialog,
+#home.dark-mode .backdrop>.listings-dialog,
+#home.dark-mode .backdrop>.listing-detail,
+#home.dark-mode .backdrop>.admin-dialog,
+#home.dark-mode .backdrop>.profile-dialog,
+#home.dark-mode .backdrop>.host-dialog,
+#home.dark-mode .backdrop>.billing-dialog{scrollbar-color:#7045a4 transparent}
+@media(max-width:640px){
+  #home .backdrop{padding:8px;align-items:flex-start}
+  #home .backdrop>.dialog,
+  #home .backdrop>.listings-dialog,
+  #home .backdrop>.listing-detail,
+  #home .backdrop>.admin-dialog,
+  #home .backdrop>.profile-dialog,
+  #home .backdrop>.host-dialog,
+  #home .backdrop>.billing-dialog{
+    width:100%;
+    max-width:100%;
+    max-height:calc(100dvh - 16px);
+    margin:0 auto;
+    border-radius:18px;
+  }
+  #home .detail-photo{aspect-ratio:4/3;max-height:300px}
+  #home .space-profile-strip{align-items:center;flex-wrap:wrap}
+  #home .space-profile-strip>button{margin-inline-start:auto}
+}
+@media(prefers-reduced-motion:reduce){
+  #home .card,#home .space-quick-grid>button{transition:none!important}
+}
