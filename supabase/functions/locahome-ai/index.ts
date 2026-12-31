@@ -63,15 +63,29 @@ Deno.serve(async (req: Request) => {
   const wantsListingSearch = /\b(rent|rental|apartment|house|villa|studio|hotel|riad|room|flat|logement|location|appartement|maison|villa|studio|hôtel|riad|chambre|كراء|للإيجار|شقة|دار|فندق|رياض|بيت)\b/i.test(lastUserText);
   let listingContext = "No live listing search was performed for this message.";
   if (wantsListingSearch) {
-    const cityMatch = lastUserText.match(/(?:\b(?:f|fi|in|at|à|a)\s+|في\s*)([\p{L}\p{M}'’-]{2,40})/iu);
+    // Accept attached Darija forms such as "فكازا" and "fCasa".
+    const cityMatch = lastUserText.match(/(?:\\b(?:fi|f|in|at|à|a)\\s*|(?:^|\\s)ف(?:ي)?\\s*)([\\p{L}\\p{M}'’-]{2,40})/iu);
     const city = cityMatch?.[1]?.trim();
+    const cityAliases: Record<string, string[]> = {
+      casa: ["Casablanca", "Casa", "كازا", "الدار البيضاء"],
+      casablanca: ["Casablanca", "Casa", "كازا", "الدار البيضاء"],
+      "كازا": ["Casablanca", "Casa", "كازا", "الدار البيضاء"],
+      rabat: ["Rabat", "الرباط"], "الرباط": ["Rabat", "الرباط"],
+      marrakech: ["Marrakech", "مراكش"], "مراكش": ["Marrakech", "مراكش"],
+      tangier: ["Tangier", "Tanger", "طنجة"], tanger: ["Tangier", "Tanger", "طنجة"], "طنجة": ["Tangier", "Tanger", "طنجة"],
+      fes: ["Fes", "Fez", "فاس"], fez: ["Fes", "Fez", "فاس"], "فاس": ["Fes", "Fez", "فاس"],
+      meknes: ["Meknes", "مكناس"], "مكناس": ["Meknes", "مكناس"],
+      agadir: ["Agadir", "أكادير"], "أكادير": ["Agadir", "أكادير"],
+    };
+    const cityTerms = city ? (cityAliases[city.toLocaleLowerCase()] ?? [city]) : [];
     let listingQuery = authClient
       .from("listings")
       .select("title,listing_type,city,country,price_per_night,price_per_month,currency,bedrooms,bathrooms,max_guests")
       .eq("status", "published")
       .order("created_at", { ascending: false })
       .limit(5);
-    if (city) listingQuery = listingQuery.ilike("city", `%${city}%`);
+    if (cityTerms.length === 1) listingQuery = listingQuery.ilike("city", `%${cityTerms[0]}%`);
+    else if (cityTerms.length > 1) listingQuery = listingQuery.or(cityTerms.map(term => `city.ilike.%${term}%`).join(","));
     const { data: listings, error: listingError } = await listingQuery;
     if (listingError) {
       console.error("LocaHome AI listing search failed", listingError.message);
