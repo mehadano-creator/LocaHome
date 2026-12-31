@@ -19,6 +19,8 @@ test('interactive rental map renders published listing markers, zoom, location a
   assert.match(features, /listings\.filter\(item => item\.status === 'published'\)/)
   assert.match(map, /tile\.openstreetmap\.org/)
   assert.match(map, /L\.marker\(/)
+  assert.match(map, /L\.marker\(\[lat,lon\]/)
+  assert.doesNotMatch(map, /markerLat|markerLon/)
   assert.match(map, /fitBounds/)
   assert.match(map, /getCurrentPosition/)
   assert.match(map, /Voir tous les logements/)
