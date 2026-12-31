@@ -293,3 +293,10 @@ test('WhatsApp account linking uses an authenticated OTP flow without exposing p
   assert.match(migration, /revoke all[\s\S]*authenticated/i)
   assert.match(migration, /grant execute[\s\S]*service_role/i)
 })
+
+test('listing form accepts a manually entered neighborhood when it is not in the city list', async () => {
+  const app = await read('../src/App.jsx')
+  assert.match(app, /listingNeighborhoodOther/)
+  assert.match(app, /listingNeighborhood\|\|listingNeighborhoodOther\.trim\(\)/)
+  assert.match(app, /كتب الحي يدوياً/)
+})
