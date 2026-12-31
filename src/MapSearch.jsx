@@ -85,7 +85,7 @@ export default function MapSearch({listings=[],onSelectListing,formatPrice,focus
    if(!coords){if(index<items.length-1)await delay(100);continue}
    const [lat,lon]=coords
    const label=money(item,formatPrice)
-   const placeLabel=item.city||item.address||item.country||'LocaHome';const safe=(value)=>String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;').replace(/'/g,'&#39;');const icon=L.divIcon({className:'lh-price-marker-wrap',html:'<span class="lh-price-marker"><small>'+safe(placeLabel)+'</small><b>'+safe(label)+'</b></span>',iconSize:[190,48],iconAnchor:[0,24]})
+   const placeLabel=item.city||item.address||item.country||'LocaHome';const safe=(value)=>String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;').replace(/'/g,'&#39;');const thumbnail=item.imageUrl||item.cover_image_url||item.image_url||'';const thumbnailMarkup=thumbnail?'<img class="lh-price-marker-image" src="'+safe(thumbnail)+'" alt="" loading="lazy">':'<span class="lh-price-marker-placeholder" aria-hidden="true">⌂</span>';const icon=L.divIcon({className:'lh-price-marker-wrap',html:'<span class="lh-price-marker">'+thumbnailMarkup+'<span class="lh-price-marker-copy"><small>'+safe(placeLabel)+'</small><b>'+safe(label)+'</b></span></span>',iconSize:[190,64],iconAnchor:[0,32]})
    const marker=L.marker([lat,lon],{icon,keyboard:true,title:(item.title||'Logement')+' · '+label});marker.listingId=String(item.id)
    const popup=document.createElement('div');popup.className='lh-map-popup'
    const title=document.createElement('strong');title.textContent=item.title||'Logement LocaHome';popup.appendChild(title)
