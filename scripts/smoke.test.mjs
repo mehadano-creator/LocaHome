@@ -641,3 +641,12 @@ test('listing comparison toggle removes an already-selected listing and keeps a 
   assert.match(app, /compareListings\.length<2/)
   assert.match(app, /compareListings\.length>0/)
 })
+
+test('saved searches and booking disputes recover from request failures', async () => {
+  const tools = await read('../src/PlatformTools.jsx')
+  assert.match(tools, /async function save\(\)[\s\S]*?finally \{\s*setBusy\(false\)/)
+  assert.match(tools, /searchDates\.end <= searchDates\.start/)
+  assert.match(tools, /async function submit\(e\)[\s\S]*?finally \{\s*setBusy\(false\)/)
+  assert.match(tools, /Impossible de charger vos recherches enregistrées/)
+  assert.match(tools, /Impossible de charger les dossiers de résolution/)
+})
