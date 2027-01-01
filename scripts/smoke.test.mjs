@@ -671,3 +671,13 @@ test('Cloudflare Worker applies baseline browser security headers to app, listin
   assert.match(worker, /withSecurityHeaders\(await env\.ASSETS\.fetch\(request\), request\)/)
   assert.match(worker, /return withSecurityHeaders\(new Response\(request\.method === "HEAD"/)
 })
+
+test('static sitemap uses the same canonical host as robots and page metadata', async () => {
+  const sitemap = await read('../public/sitemap.xml')
+  const robots = await read('../public/robots.txt')
+  const html = await read('../index.html')
+  assert.match(html, /rel="canonical" href="https:\/\/www\.locahome\.app\//)
+  assert.match(robots, /Sitemap: https:\/\/www\.locahome\.app\/sitemap\.xml/)
+  assert.match(sitemap, /https:\/\/www\.locahome\.app\//)
+  assert.doesNotMatch(sitemap, /locahome\.mehadano\.workers\.dev/)
+})
