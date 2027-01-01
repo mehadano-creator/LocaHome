@@ -650,3 +650,12 @@ test('saved searches and booking disputes recover from request failures', async 
   assert.match(tools, /Impossible de charger vos recherches enregistrées/)
   assert.match(tools, /Impossible de charger les dossiers de résolution/)
 })
+
+test('coupon loading and admin creation recover cleanly from network errors', async () => {
+  const features = await read('../src/GlobalFeatures.jsx')
+  assert.match(features, /const \[couponBusy, setCouponBusy\] = useState\(false\)/)
+  assert.match(features, /Impossible de charger les offres pour le moment/)
+  assert.match(features, /if \(!isAdmin \|\| !supabase \|\| couponBusy\) return/)
+  assert.match(features, /finally \{\s*setCouponBusy\(false\)/)
+  assert.match(features, /disabled=\{couponBusy\}/)
+})
