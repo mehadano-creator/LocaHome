@@ -27,7 +27,7 @@ class AppErrorBoundary extends React.Component {
         <section style={{width:'min(100%,680px)',padding:24,border:'1px solid #ddd',borderRadius:16}}>
           <h1 style={{fontSize:22,margin:'0 0 12px'}}>LocaHome rencontre un problème</h1>
           <p style={{color:'#717171'}}>Une erreur empêche l’application de s’afficher. Vos données ne sont pas supprimées.</p>
-          <pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',padding:12,background:'#f7f7f7',borderRadius:8,fontSize:12}}>{String(this.state.error?.stack || this.state.error)}</pre>
+          <p role="status" style={{color:'#717171',fontSize:13}}>Réessayez de charger la page. Si le problème persiste, contactez l’assistance LocaHome en indiquant l’heure de l’incident.</p>
           <button onClick={() => window.location.reload()} style={{background:'#7C3AED',color:'#fff',border:0,borderRadius:10,padding:'12px 18px',fontWeight:600}}>Recharger LocaHome</button>
         </section>
       </main>
