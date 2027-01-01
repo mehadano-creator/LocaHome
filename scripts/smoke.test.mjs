@@ -33,6 +33,13 @@ test('locale changes update document language and direction', async () => {
   assert.match(app, /document\.documentElement\.dir=isArabic\?'rtl':'ltr'/)
 })
 
+test('LocaHome Plus only displays active coupons within their validity dates', async () => {
+  const features = await read('../src/GlobalFeatures.jsx')
+  assert.match(features, /q\.eq\('active',true\)/)
+  assert.match(features, /Date\.parse\(coupon\.starts_at\) <= now/)
+  assert.match(features, /Date\.parse\(coupon\.ends_at\) >= now/)
+})
+
 test('browser Supabase client does not embed a service-role secret', async () => {
   const client = await read('../src/lib/supabase.js')
   assert.doesNotMatch(client, /service_role|SUPABASE_SERVICE_ROLE_KEY/i)
