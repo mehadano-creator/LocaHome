@@ -348,14 +348,70 @@ useEffect(()=>{let active=true;const loadRates=async()=>{try{const cached=JSON.p
   }catch(error){setAdminError(error?.message||'Une erreur est survenue pendant la validation de cette annonce.')}
   finally{setAdminBusy('')}
  }
- async function reviewIdentity(id,status){setAdminBusy(id);setAdminError('');const note=adminNote[id]||null;const {error}=await supabase.rpc('admin_review_identity_verification',{p_verification_id:id,p_status:status,p_admin_note:note});setAdminBusy('');if(error){setAdminError(error.message);return}await recordAdminAction('identity_verification_'+status,'identity_verification',id,{status,admin_note:note});setAdminIdentityRows(v=>v.filter(x=>x.id!==id));setAdminNote(v=>{const next={...v};delete next[id];return next})}
- async function reviewListingVerification(id,status){setAdminBusy(id);setAdminError('');const {data,error}=await supabase.rpc('admin_review_listing_verification',{p_verification_id:id,p_status:status,p_admin_note:adminNote[id]||null});setAdminBusy('');if(error){setAdminError(error.message);return}await recordAdminAction('listing_verification_'+status,'listing_verification',id,{status,admin_note:adminNote[id]||null});setAdminVerificationRows(v=>v.filter(x=>x.id!==id));if(data)setListings(v=>v.map(x=>x.id===data?{...x,is_verified:status==='approved'}:x))}
- async function updateListingReport(id,status){setAdminBusy(id);setAdminError('');const {error}=await supabase.from('listing_reports').update({status,reviewed_by:user.id,reviewed_at:new Date().toISOString(),admin_note:adminNote[id]||null}).eq('id',id);setAdminBusy('');if(error){setAdminError(error.message);return}await recordAdminAction('listing_report_'+status,'listing_report',id,{status,admin_note:adminNote[id]||null});setAdminReportRows(v=>status==='resolved'||status==='dismissed'?v.filter(x=>x.id!==id):v.map(x=>x.id===id?{...x,status}:x))}
- async function updateSupportTicket(id,status){setAdminBusy(id);setAdminError('');const {error}=await supabase.from('support_tickets').update({status,admin_note:adminNote[id]||null,updated_at:new Date().toISOString()}).eq('id',id);setAdminBusy('');if(error){setAdminError(error.message);return}await recordAdminAction('support_ticket_'+status,'support_ticket',id,{status,admin_note:adminNote[id]||null});setAdminSupportRows(rows=>status==='resolved'||status==='closed'?rows.filter(x=>x.id!==id):rows.map(x=>x.id===id?{...x,status,admin_note:adminNote[id]||null}:x))}
- async function updateBookingDispute(id,status){setAdminBusy(id);setAdminError('');const {error}=await supabase.from('booking_disputes').update({status,resolution_note:adminNote[id]||null,updated_at:new Date().toISOString()}).eq('id',id);setAdminBusy('');if(error){setAdminError(error.message);return}await recordAdminAction('booking_dispute_'+status,'booking_dispute',id,{status,resolution_note:adminNote[id]||null});setAdminDisputeRows(rows=>status==='resolved'||status==='closed'?rows.filter(x=>x.id!==id):rows.map(x=>x.id===id?{...x,status,resolution_note:adminNote[id]||null}:x))}
-
- async function reviewHost(id,status){setAdminBusy(id);setAdminError('');const note=adminNote[id]||null;const {error}=await supabase.rpc('admin_review_host_application',{p_application_id:id,p_status:status,p_admin_note:note});setAdminBusy('');if(error){setAdminError(error.message);return}await recordAdminAction('host_application_'+status,'host_application',id,{status,admin_note:note});setAdminHostRows(v=>v.filter(x=>x.id!==id));setAdminNote(v=>{const next={...v};delete next[id];return next})}
- async function startEditListing(item){
+ async function reviewIdentity(id,status){
+  setAdminBusy(id);setAdminError('');
+  const note=adminNote[id]||null;
+  try{
+   const {error}=await supabase.rpc('admin_review_identity_verification',{p_verification_id:id,p_status:status,p_admin_note:note});
+   if(error)throw error;
+   await recordAdminAction('identity_verification_'+status,'identity_verification',id,{status,admin_note:note});
+   setAdminIdentityRows(v=>v.filter(x=>x.id!==id));
+   setAdminNote(v=>{const next={...v};delete next[id];return next});
+  }catch(error){setAdminError(error?.message||'Impossible de traiter cette vérification. Réessayez.')}
+  finally{setAdminBusy('')}
+} async function reviewListingVerification(id,status){
+  setAdminBusy(id);setAdminError('');
+  const note=adminNote[id]||null;
+  try{
+   const {data,error}=await supabase.rpc('admin_review_listing_verification',{p_verification_id:id,p_status:status,p_admin_note:note});
+   if(error)throw error;
+   await recordAdminAction('listing_verification_'+status,'listing_verification',id,{status,admin_note:note});
+   setAdminVerificationRows(v=>v.filter(x=>x.id!==id));
+   if(data)setListings(v=>v.map(x=>x.id===data?{...x,is_verified:status==='approved'}:x));
+  }catch(error){setAdminError(error?.message||'Impossible de traiter la vérification du logement. Réessayez.')}
+  finally{setAdminBusy('')}
+} async function updateListingReport(id,status){
+  setAdminBusy(id);setAdminError('');
+  const note=adminNote[id]||null;
+  try{
+   const {error}=await supabase.from('listing_reports').update({status,reviewed_by:user.id,reviewed_at:new Date().toISOString(),admin_note:note}).eq('id',id);
+   if(error)throw error;
+   await recordAdminAction('listing_report_'+status,'listing_report',id,{status,admin_note:note});
+   setAdminReportRows(v=>status==='resolved'||status==='dismissed'?v.filter(x=>x.id!==id):v.map(x=>x.id===id?{...x,status}:x));
+  }catch(error){setAdminError(error?.message||'Impossible de mettre à jour le signalement. Réessayez.')}
+  finally{setAdminBusy('')}
+} async function updateSupportTicket(id,status){
+  setAdminBusy(id);setAdminError('');
+  const note=adminNote[id]||null;
+  try{
+   const {error}=await supabase.from('support_tickets').update({status,admin_note:note,updated_at:new Date().toISOString()}).eq('id',id);
+   if(error)throw error;
+   await recordAdminAction('support_ticket_'+status,'support_ticket',id,{status,admin_note:note});
+   setAdminSupportRows(rows=>status==='resolved'||status==='closed'?rows.filter(x=>x.id!==id):rows.map(x=>x.id===id?{...x,status,admin_note:note}:x));
+  }catch(error){setAdminError(error?.message||'Impossible de mettre à jour le ticket. Réessayez.')}
+  finally{setAdminBusy('')}
+} async function updateBookingDispute(id,status){
+  setAdminBusy(id);setAdminError('');
+  const note=adminNote[id]||null;
+  try{
+   const {error}=await supabase.from('booking_disputes').update({status,resolution_note:note,updated_at:new Date().toISOString()}).eq('id',id);
+   if(error)throw error;
+   await recordAdminAction('booking_dispute_'+status,'booking_dispute',id,{status,resolution_note:note});
+   setAdminDisputeRows(rows=>status==='resolved'||status==='closed'?rows.filter(x=>x.id!==id):rows.map(x=>x.id===id?{...x,status,resolution_note:note}:x));
+  }catch(error){setAdminError(error?.message||'Impossible de mettre à jour le litige. Réessayez.')}
+  finally{setAdminBusy('')}
+} async function reviewHost(id,status){
+  setAdminBusy(id);setAdminError('');
+  const note=adminNote[id]||null;
+  try{
+   const {error}=await supabase.rpc('admin_review_host_application',{p_application_id:id,p_status:status,p_admin_note:note});
+   if(error)throw error;
+   await recordAdminAction('host_application_'+status,'host_application',id,{status,admin_note:note});
+   setAdminHostRows(v=>v.filter(x=>x.id!==id));
+   setAdminNote(v=>{const next={...v};delete next[id];return next});
+  }catch(error){setAdminError(error?.message||'Impossible de traiter la demande hôte. Réessayez.')}
+  finally{setAdminBusy('')}
+} async function startEditListing(item){
   try{
    const [roomResult,seasonResult]=['hotel','riad'].includes(item.listing_type)?await Promise.all([
     supabase.from('hotel_room_types').select('id,name,description,bed_configuration,max_guests,total_units,price_per_night,breakfast_included,active').eq('listing_id',item.id).order('created_at',{ascending:true}),
