@@ -90,3 +90,23 @@
 @media(prefers-reduced-motion:reduce){
   #home :where(button,a){transition:none!important}
 }
+
+/* Keep every header action visible on narrow screens without overlap. */
+@media(max-width:760px){
+  #home .header{height:auto;min-height:66px}
+  #home .nav{height:auto;min-height:66px;flex-wrap:wrap;row-gap:8px;padding-top:8px;padding-bottom:8px}
+  #home .brand{flex:1 0 auto;min-width:0}
+  #home .actions{width:100%;max-width:100%;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px}
+  #home .actions button{flex:0 1 auto;min-width:0;white-space:nowrap;font-size:10px;padding:8px 10px}
+  #home .actions .language-picker{flex:0 0 auto}
+  #home .actions .theme-toggle{flex:0 1 auto}
+  #home .actions .notification-button{max-width:100%}
+  #home .actions .logout-btn{flex:0 1 auto}
+  #home .search{z-index:4}
+}
+@media(max-width:390px){
+  #home .actions{justify-content:center}
+  #home .actions button{font-size:9px;padding:7px 8px}
+  #home .actions .language-picker select{max-width:64px}
+  #home .actions .theme-toggle{font-size:9px}
+}
