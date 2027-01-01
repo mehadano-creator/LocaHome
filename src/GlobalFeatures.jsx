@@ -88,15 +88,6 @@ export function LocaHomePlus({ supabase, user, bookings = [], isAdmin = false })
   </section>
 }
 
-export function SharedWishlistPreview({ supabase }) {
-  const [ids] = useState(() => typeof window !== 'undefined' ? (new URLSearchParams(window.location.search).get('wishlist') || '').split(',').filter(x=>/^[0-9a-f-]{36}$/i.test(x)).slice(0,30) : [])
-  const [rows,setRows]=useState([])
-  useEffect(()=>{if(!ids.length||!supabase)return;supabase.from('listings').select('id,title,city,country,price_per_night,price_per_month,currency').in('id',ids).eq('status','published').then(({data})=>setRows(data||[]))},[supabase])
-  if(!ids.length)return null
-  const closeSharedWishlist = () => { const u = new URL(window.location.href); u.searchParams.delete('wishlist'); window.history.replaceState({},'',u.pathname+u.search+u.hash); window.location.reload() }
-  return <div className="backdrop"><section className="dialog listings-dialog"><button className="close" type="button" aria-label="Fermer" onClick={closeSharedWishlist}>×</button><small>SÉLECTION PARTAGÉE</small><h2>Logements partagés avec vous</h2>{rows.length?rows.map(x=><article className="ticket-row" key={x.id}><b>{x.title}</b><span>{x.city}, {x.country}</span><strong>{x.price_per_night||x.price_per_month||'Prix sur demande'} {x.currency||'MAD'}</strong></article>):<p>Chargement des annonces ou sélection indisponible.</p>}<button className="outline wide" onClick={closeSharedWishlist}>Fermer</button></section></div>
-}
-
 
 export function LocaHomeAI({ supabase, user }) {
   const [open, setOpen] = useState(false)
