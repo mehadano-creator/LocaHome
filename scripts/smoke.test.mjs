@@ -353,18 +353,17 @@ test('host decision only updates a still-pending booking request', async () => {
 })
 
 
-test('account activity queries are scoped to the signed-in user and favorites can be shared', async () => {
+test('account activity is scoped to the signed-in user and personal favorites remain available', async () => {
   const app = await read('../src/App.jsx')
   const globalFeatures = await read('../src/GlobalFeatures.jsx')
   assert.match(app, /from\('notifications'\)[\s\S]*?\.eq\('user_id',user\.id\)/)
   assert.match(app, /from\('bookings'\)[\s\S]*?\.or\('guest_id\.eq\.'\+user\.id\+',host_id\.eq\.'\+user\.id\)/)
   assert.match(app, /from\('favorites'\)[\s\S]*?if\(error\)\{setFavoriteError/)
-  assert.match(app, /function shareFavorites\(\)/)
-  assert.match(app, /searchParams\.set\('wishlist'/)
-  assert.match(app, /<SharedWishlistPreview supabase=\{publicSupabase\}\/>/)
-  assert.match(globalFeatures, /export function SharedWishlistPreview/)
+  assert.match(app, /async function toggleFavorite\(item\)/)
+  assert.doesNotMatch(app, /function shareFavorites\(\)/)
+  assert.doesNotMatch(app, /searchParams\.set\('wishlist'/)
+  assert.doesNotMatch(globalFeatures, /SharedWishlistPreview/)
 })
-
 test('PWA service worker registers whether React mounts before or after window load', async () => {
   const prompt = await read('../src/PwaInstallPrompt.jsx')
   assert.match(prompt, /document\.readyState\s*===\s*'complete'/)
