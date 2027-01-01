@@ -357,7 +357,6 @@ useEffect(()=>{let active=true;const loadRates=async()=>{try{const cached=JSON.p
   try{
    const {error}=await supabase.rpc('admin_review_identity_verification',{p_verification_id:id,p_status:status,p_admin_note:note});
    if(error)throw error;
-   await recordAdminAction('identity_verification_'+status,'identity_verification',id,{status,admin_note:note});
    setAdminIdentityRows(v=>v.filter(x=>x.id!==id));
    setAdminNote(v=>{const next={...v};delete next[id];return next});
   }catch(error){setAdminError(error?.message||'Impossible de traiter cette vérification. Réessayez.')}
@@ -368,7 +367,6 @@ useEffect(()=>{let active=true;const loadRates=async()=>{try{const cached=JSON.p
   try{
    const {data,error}=await supabase.rpc('admin_review_listing_verification',{p_verification_id:id,p_status:status,p_admin_note:note});
    if(error)throw error;
-   await recordAdminAction('listing_verification_'+status,'listing_verification',id,{status,admin_note:note});
    setAdminVerificationRows(v=>v.filter(x=>x.id!==id));
    if(data)setListings(v=>v.map(x=>x.id===data?{...x,is_verified:status==='approved'}:x));
   }catch(error){setAdminError(error?.message||'Impossible de traiter la vérification du logement. Réessayez.')}
@@ -409,7 +407,6 @@ useEffect(()=>{let active=true;const loadRates=async()=>{try{const cached=JSON.p
   try{
    const {error}=await supabase.rpc('admin_review_host_application',{p_application_id:id,p_status:status,p_admin_note:note});
    if(error)throw error;
-   await recordAdminAction('host_application_'+status,'host_application',id,{status,admin_note:note});
    setAdminHostRows(v=>v.filter(x=>x.id!==id));
    setAdminNote(v=>{const next={...v};delete next[id];return next});
   }catch(error){setAdminError(error?.message||'Impossible de traiter la demande hôte. Réessayez.')}
