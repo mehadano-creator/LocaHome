@@ -627,3 +627,10 @@ test('host analytics and super-admin moderation labels are translated in every s
   assert.ok(styles.includes('.admin-dialog>.admin-summary'))
   assert.ok(styles.includes('@media(max-width:640px)'))
 })
+
+test('listing comparison toggle removes an already-selected listing and keeps a maximum of three', async () => {
+  const app = await read('../src/App.jsx')
+  assert.match(app, /setCompareListings\(v=>v\.some\(item=>item\.id===x\.id\)\?v\.filter\(item=>item\.id!==x\.id\):\[\.\.\.v,x\]\.slice\(-3\)\)/)
+  assert.match(app, /compareListings\.length<2/)
+  assert.match(app, /compareListings\.length>0/)
+})
