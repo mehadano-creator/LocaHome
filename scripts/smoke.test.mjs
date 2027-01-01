@@ -659,3 +659,15 @@ test('coupon loading and admin creation recover cleanly from network errors', as
   assert.match(features, /finally \{\s*setCouponBusy\(false\)/)
   assert.match(features, /disabled=\{couponBusy\}/)
 })
+
+test('Cloudflare Worker applies baseline browser security headers to app, listing and image responses', async () => {
+  const worker = await read('../worker.js')
+  assert.match(worker, /function withSecurityHeaders\(response, request\)/)
+  assert.match(worker, /X-Content-Type-Options", "nosniff"/)
+  assert.match(worker, /Referrer-Policy", "strict-origin-when-cross-origin"/)
+  assert.match(worker, /X-Frame-Options", "SAMEORIGIN"/)
+  assert.match(worker, /Permissions-Policy", "camera=\(\), microphone=\(\), geolocation=\(self\)"/)
+  assert.match(worker, /Strict-Transport-Security", "max-age=31536000; includeSubDomains"/)
+  assert.match(worker, /withSecurityHeaders\(await env\.ASSETS\.fetch\(request\), request\)/)
+  assert.match(worker, /return withSecurityHeaders\(new Response\(request\.method === "HEAD"/)
+})
