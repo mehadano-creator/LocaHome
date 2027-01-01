@@ -31,7 +31,7 @@ function CityExplorer({ listings, onChoose, onSelectListing, language='fr' }) {
   return <section className="lh-feature-section"><div className="lh-section-heading"><small>{tr('EXPLOREZ LE MAROC',language)}</small><h2>{tr('Destinations populaires',language)}</h2><p>{tr('Découvrez les logements disponibles par ville.',language)}</p></div><div className="lh-city-grid">{cities.map(city=><button key={city.city} className="lh-city-card" onClick={()=>{setActiveCity(city.city);const slug=city.city.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');window.history.pushState({locahomeCity:city.city},'', '/villes/'+slug+'/');document.title='Location à '+city.city+' | LocaHome';const meta=document.querySelector('meta[name="description"]');if(meta)meta.content='Découvrez les logements à louer à '+city.city+' avec LocaHome.';onChoose(city.city)}} style={{backgroundImage:city.image?'linear-gradient(0deg,rgba(9,20,32,.78),rgba(9,20,32,.05)),url('+city.image+')':undefined}}><b>{city.city}</b><span>{city.count} logement(s) · {city.min<Infinity?'Dès '+money(city.min):tr('Prix sur demande',language)}</span></button>)}</div>{activeCity&&<div className="lh-city-landing"><div><small>{tr('GUIDE DE DESTINATION',language)}</small><h3>{activeCity}</h3><p>{listings.filter(x=>x.city?.toLowerCase()===activeCity.toLowerCase()).length} logements disponibles à explorer dans cette destination.</p></div><div className="lh-city-stays">{listings.filter(x=>x.city?.toLowerCase()===activeCity.toLowerCase()).slice(0,4).map(x=><button key={x.id} onClick={()=>onSelectListing(x)}><b>{x.title}</b><span>{money(nightPrice(x),x.currency)}{priceUnit(x)}</span></button>)}</div><button className="outline" onClick={()=>{setActiveCity('');window.history.pushState({},'', '/');document.title='LocaHome — Contrôlez votre séjour';const meta=document.querySelector('meta[name="description"]');if(meta)meta.content='LocaHome — trouvez votre prochain logement partout dans le monde.'}}>{tr('Fermer le guide',language)}</button></div>}</section>
 }
 
-function PriceMap({ supabase, listings=[], onSelect, language='fr' }) {
+function PriceMap({ supabase, listings=[], onSelect, selectedListingId, language='fr' }) {
   const [fallbackListings,setFallbackListings]=useState([])
   const [fallbackError,setFallbackError]=useState('')
   const published=listings.filter(item => item.status === 'published')
@@ -58,7 +58,7 @@ function PriceMap({ supabase, listings=[], onSelect, language='fr' }) {
   const mapListings=published.length
     ? published.map(item=>fallbackById.has(String(item.id))?{...item,...fallbackById.get(String(item.id))}:item)
     : fallbackListings
-  return <><MapSearch listings={mapListings} onSelectListing={onSelect} language={language}/>{fallbackError&&!mapListings.length&&<p className="lh-map-error">Impossible de charger les annonces : {fallbackError}</p>}</>
+  return <><MapSearch listings={mapListings} onSelectListing={onSelect} focusListingId={selectedListingId} language={language}/>{fallbackError&&!mapListings.length&&<p className="lh-map-error">Impossible de charger les annonces : {fallbackError}</p>}</>
 }
 
 function PriceAlert({ supabase, user, listing, language='fr' }) {
@@ -155,7 +155,7 @@ export default function GlobalFeatures({supabase,user,hostStatus,isAdmin,listing
  const offerRows=offers.map(o=>({...o,listing:listings.find(l=>l.id===o.listing_id)})).filter(o=>o.listing)
  return <div className="lh-growth-hub">
   <CityExplorer listings={listings} onChoose={onChooseCity} onSelectListing={onSelectListing} language={language}/>
-  <PriceMap supabase={supabase} listings={listings} onSelect={onSelectListing} language={language}/>
+  <PriceMap supabase={supabase} listings={listings} onSelect={onSelectListing} selectedListingId={selectedListing?.id} language={language}/>
   {selectedListing&&<FraudReport supabase={supabase} user={user} listing={selectedListing} language={language}/>}
  </div>
 }
