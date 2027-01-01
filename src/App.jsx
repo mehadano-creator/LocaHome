@@ -296,6 +296,7 @@ useEffect(()=>{let active=true;const loadRates=async()=>{try{const cached=JSON.p
  async function openAdminPanel(){
    if(!user||!supabase)return;
    setAdminOpen(true);setAdminLoading(true);setAdminError('');
+   try{
    const {data:adminProfile,error:adminCheckError}=await supabase.from('profiles').select('role').eq('id',user.id).maybeSingle();
    if(adminCheckError||adminProfile?.role!=='admin'){
     setIsAdmin(false);setAdminOpen(false);setAdminLoading(false);
@@ -324,6 +325,8 @@ useEffect(()=>{let active=true;const loadRates=async()=>{try{const cached=JSON.p
    setAdminUserRows(users.data||[]);setAdminBookingRows(bookings.data||[]);setAdminSupportRows(tickets.data||[]);setAdminDisputeRows(disputes.data||[]);setAdminAuditRows(auditLogs.data||[]);
    const optionalError=[users.error,bookings.error,tickets.error,disputes.error,auditLogs.error].find(Boolean);if(optionalError)setAdminError('Certaines rubriques sont momentanément indisponibles : '+optionalError.message);
    setAdminLoading(false)
+   }catch(error){setAdminError(error?.message||'Impossible de charger les données du panneau Super Admin. Réessayez.')}
+   finally{setAdminLoading(false)}
   }
  async function reviewListing(id,status){
   if(!['published','rejected'].includes(status))return;
