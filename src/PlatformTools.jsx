@@ -8,33 +8,54 @@ export function SavedSearches({ supabase, user, destination, searchDates, search
   const [open, setOpen] = useState(false)
 
   async function load() {
-    if (!supabase || !user) return
-    const { data, error } = await supabase.from('saved_searches')
-      .select('id,label,destination,start_date,end_date,guests,category,created_at')
-      .order('created_at', { ascending: false }).limit(20)
-    if (error) setMessage(error.message)
-    else setRows(data || [])
+    if (!supabase || !user) { setRows([]); return }
+    try {
+      const { data, error } = await supabase.from('saved_searches')
+        .select('id,label,destination,start_date,end_date,guests,category,created_at')
+        .order('created_at', { ascending: false }).limit(20)
+      if (error) throw error
+      setRows(data || [])
+    } catch (error) {
+      setMessage(error?.message || 'Impossible de charger vos recherches enregistrées.')
+    }
   }
   useEffect(() => { load() }, [user?.id])
 
   async function save() {
-    if (!user) return
+    if (!user || !supabase || busy) return
+    if (searchDates.start && searchDates.end && searchDates.end <= searchDates.start) {
+      setMessage('La date de départ doit être postérieure à la date d’arrivée.')
+      return
+    }
     setBusy(true); setMessage('')
-    const label = destination.trim() || 'Ma recherche'
-    const { error } = await supabase.from('saved_searches').insert({
-      user_id: user.id, label, destination: destination.trim(),
-      start_date: searchDates.start || null, end_date: searchDates.end || null,
-      guests: Number(searchGuests) || 1, category
-    })
-    setBusy(false)
-    setMessage(error ? error.message : 'Recherche enregistrée.')
-    if (!error) { setOpen(true); await load() }
+    try {
+      const label = destination.trim() || 'Ma recherche'
+      const { error } = await supabase.from('saved_searches').insert({
+        user_id: user.id, label, destination: destination.trim(),
+        start_date: searchDates.start || null, end_date: searchDates.end || null,
+        guests: Number(searchGuests) || 1, category
+      })
+      if (error) throw error
+      setMessage('Recherche enregistrée.')
+      setOpen(true)
+      await load()
+    } catch (error) {
+      setMessage(error?.message || 'Impossible d’enregistrer cette recherche. Réessayez.')
+    } finally {
+      setBusy(false)
+    }
   }
 
   async function remove(id) {
-    const { error } = await supabase.from('saved_searches').delete().eq('id', id)
-    if (error) setMessage(error.message)
-    else setRows(v => v.filter(x => x.id !== id))
+    if (!supabase || !user) return
+    try {
+      const { error } = await supabase.from('saved_searches').delete().eq('id', id)
+      if (error) throw error
+      setRows(v => v.filter(x => x.id !== id))
+      setMessage('Recherche supprimée.')
+    } catch (error) {
+      setMessage(error?.message || 'Impossible de supprimer cette recherche.')
+    }
   }
 
   if (!user) return null
@@ -61,27 +82,38 @@ export function BookingDisputes({ supabase, user, bookings }) {
   const [message, setMessage] = useState('')
 
   async function load() {
-    if (!supabase || !user) return
-    const { data, error } = await supabase.from('booking_disputes')
-      .select('id,booking_id,opened_by,against_user_id,reason,details,status,created_at')
-      .order('created_at', { ascending: false }).limit(30)
-    if (error) setMessage(error.message)
-    else setRows(data || [])
+    if (!supabase || !user) { setRows([]); return }
+    try {
+      const { data, error } = await supabase.from('booking_disputes')
+        .select('id,booking_id,opened_by,against_user_id,reason,details,status,created_at')
+        .order('created_at', { ascending: false }).limit(30)
+      if (error) throw error
+      setRows(data || [])
+    } catch (error) {
+      setMessage(error?.message || 'Impossible de charger les dossiers de résolution.')
+    }
   }
   useEffect(() => { load() }, [user?.id])
 
   async function submit(e) {
     e.preventDefault()
-    if (!selected || details.trim().length < 10) return
+    if (!selected || !user || !supabase || busy || details.trim().length < 10) return
     const against = selected.guest_id === user.id ? selected.host_id : selected.guest_id
     setBusy(true); setMessage('')
-    const { error } = await supabase.from('booking_disputes').insert({
-      booking_id: selected.id, opened_by: user.id, against_user_id: against,
-      reason, details: details.trim()
-    })
-    setBusy(false)
-    if (error) setMessage(error.code === '23505' ? 'Un dossier est déjà ouvert pour cette réservation.' : error.message)
-    else { setMessage('Votre dossier a été transmis à l’équipe LocaHome.'); setSelected(null); setDetails(''); await load() }
+    try {
+      const { error } = await supabase.from('booking_disputes').insert({
+        booking_id: selected.id, opened_by: user.id, against_user_id: against,
+        reason, details: details.trim()
+      })
+      if (error) throw error
+      setMessage('Votre dossier a été transmis à l’équipe LocaHome.')
+      setSelected(null); setDetails('')
+      await load()
+    } catch (error) {
+      setMessage(error?.code === '23505' ? 'Un dossier est déjà ouvert pour cette réservation.' : error?.message || 'Impossible d’envoyer le dossier. Réessayez.')
+    } finally {
+      setBusy(false)
+    }
   }
 
   const eligible = (bookings || []).filter(b => ['accepted', 'completed'].includes(b.status) && (b.guest_id === user?.id || b.host_id === user?.id))
