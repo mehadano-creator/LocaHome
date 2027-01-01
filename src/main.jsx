@@ -9,6 +9,7 @@ import './locahome-brand-system.css'
 import './locahome-finish.css'
 import './locahome-pages-polish.css'
 import './locahome-visual-refresh.css'
+import './locahome-color-unification.css'
 
 class AppErrorBoundary extends React.Component {
   constructor(props) {
