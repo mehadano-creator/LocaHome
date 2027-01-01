@@ -37,9 +37,15 @@ export function LocaHomePlus({ supabase, user, bookings = [], isAdmin = false })
   async function loadCoupons() {
     if (!supabase) return
     const q = supabase.from('coupons').select('id,code,description,discount_percent,starts_at,ends_at,active').order('created_at',{ascending:false}).limit(30)
-    const { data, error } = await q
+    const { data, error } = await q.eq('active',true)
     if (error) setCouponNotice(error.message)
-    else setCoupons(data || [])
+    else {
+      const now = Date.now()
+      setCoupons((data || []).filter(coupon =>
+        (!coupon.starts_at || Date.parse(coupon.starts_at) <= now) &&
+        (!coupon.ends_at || Date.parse(coupon.ends_at) >= now)
+      ))
+    }
   }
   useEffect(() => { loadSupport(); loadCoupons(); if (user && supabase) supabase.from('bookings').select('id,status,check_out').eq('guest_id',user.id).then(({data}) => setRewardCount((data || []).filter(b => b.status === 'completed' || (b.status === 'accepted' && b.check_out < new Date().toISOString().slice(0,10))).length)) }, [user?.id, isAdmin])
   async function submitTicket(e) {
