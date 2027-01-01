@@ -402,7 +402,38 @@ useEffect(()=>{let active=true;const loadRates=async()=>{try{const cached=JSON.p
  async function openAvailability(item){setAvailabilityListing(item);setAvailabilityMessage('');setAvailabilityForm({start_date:'',end_date:''});setAvailabilityRows([]);setAvailabilityBookings([]);setAvailabilityOpen(true);const [blocks,bookings]=await Promise.all([supabase.from('listing_availability').select('id,start_date,end_date,is_available').eq('listing_id',item.id).order('start_date',{ascending:true}),supabase.from('bookings').select('id,check_in,check_out,status').eq('listing_id',item.id).in('status',['pending','accepted']).order('check_in',{ascending:true})]);if(blocks.error)setAvailabilityMessage(blocks.error.message);else setAvailabilityRows(blocks.data||[]);if(bookings.error)setAvailabilityMessage(v=>v||bookings.error.message);else setAvailabilityBookings(bookings.data||[])}
  async function saveAvailability(e){e.preventDefault();if(!availabilityListing||!availabilityForm.start_date||!availabilityForm.end_date||availabilityForm.end_date<=availabilityForm.start_date){setAvailabilityMessage(t("Choisissez une période valide."));return}const bookingConflict=availabilityBookings.find(b=>b.check_in<availabilityForm.end_date&&b.check_out>availabilityForm.start_date);if(bookingConflict){setAvailabilityMessage('Impossible de bloquer cette période : elle chevauche une réservation ou une demande en cours ('+bookingConflict.check_in+' → '+bookingConflict.check_out+').');return}setAvailabilitySaving(true);setAvailabilityMessage('');const {data,error}=await supabase.from('listing_availability').insert({listing_id:availabilityListing.id,start_date:availabilityForm.start_date,end_date:availabilityForm.end_date,is_available:false}).select('id,start_date,end_date,is_available').single();setAvailabilitySaving(false);if(error){setAvailabilityMessage(error.message);return}setAvailabilityRows(v=>[...v,data].sort((a,b)=>a.start_date.localeCompare(b.start_date)));setAvailabilityForm({start_date:'',end_date:''});setAvailabilityMessage(t("Période bloquée avec succès."))}
  async function removeAvailability(id){const {error}=await supabase.from('listing_availability').delete().eq('id',id);if(error){setAvailabilityMessage(error.message);return}setAvailabilityRows(v=>v.filter(x=>x.id!==id));setAvailabilityMessage(t("Période supprimée."))}
- async function saveProfile(e){e.preventDefault();if(!supabase||!user)return;if(!profile.birth_date){setProfileMessage(t("Veuillez indiquer votre date de naissance complète."));return}const born=new Date(profile.birth_date+'T00:00:00');const limit=new Date();limit.setFullYear(limit.getFullYear()-18);if(Number.isNaN(born.getTime())||born>limit||born<new Date('1900-01-01')){setProfileMessage('Vous devez avoir au moins 18 ans et indiquer une date valide.');return}setProfileSaving(true);setProfileMessage('');let avatarPath=profile.avatar_url||null,coverPath=profile.cover_url||null;for(const [kind,file] of [['avatar',avatarFile],['cover',coverFile]]){if(!file)continue;if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5242880){setProfileSaving(false);setProfileMessage('Photos JPG, PNG ou WebP de 5 Mo maximum.');return}const path=user.id+'/'+kind+'-'+Date.now()+'-'+file.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]/g,'-');const up=await supabase.storage.from('profile-media').upload(path,file,{contentType:file.type,upsert:false});if(up.error){setProfileSaving(false);setProfileMessage(up.error.message);return}const url=supabase.storage.from('profile-media').getPublicUrl(path).data.publicUrl;if(kind==='avatar')avatarPath=url;else coverPath=url}const payload={full_name:profile.full_name.trim(),phone:profile.phone.trim()||null,country:profile.country.trim()||null,city:profile.city.trim()||null,birth_date:profile.birth_date,birth_year:Number(profile.birth_date.slice(0,4)),avatar_url:avatarPath,cover_url:coverPath,interests:Array.isArray(profile.interests)?profile.interests:[],preferred_currency:profile.preferred_currency||'MAD'};const {error}=await supabase.from('profiles').update(payload).eq('id',user.id);setProfileSaving(false);setProfileMessage(error?error.message:'Votre profil a été enregistré.');if(!error){setProfile(p=>({...p,...payload}));setAvatarPreview(avatarPath||'');setCoverPreview(coverPath||'');setAvatarFile(null);setCoverFile(null)}}
+ async function saveProfile(e){
+  e.preventDefault();
+  if(!supabase||!user||profileSaving)return;
+  if(!profile.birth_date){setProfileMessage(t("Veuillez indiquer votre date de naissance complète."));return}
+  const born=new Date(profile.birth_date+'T00:00:00');
+  const limit=new Date();limit.setFullYear(limit.getFullYear()-18);
+  if(Number.isNaN(born.getTime())||born>limit||born<new Date('1900-01-01')){setProfileMessage('Vous devez avoir au moins 18 ans et indiquer une date valide.');return}
+  setProfileSaving(true);setProfileMessage('');
+  let avatarPath=profile.avatar_url||null,coverPath=profile.cover_url||null;
+  const uploaded=[];
+  try{
+   for(const [kind,file] of [['avatar',avatarFile],['cover',coverFile]]){
+    if(!file)continue;
+    if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5242880)throw new Error('Photos JPG, PNG ou WebP de 5 Mo maximum.');
+    const safeName=file.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]/g,'-').slice(-100)||'photo';
+    const path=user.id+'/'+kind+'-'+Date.now()+'-'+safeName;
+    const up=await supabase.storage.from('profile-media').upload(path,file,{contentType:file.type,upsert:false});
+    if(up.error)throw up.error;
+    uploaded.push(path);
+    const url=supabase.storage.from('profile-media').getPublicUrl(path).data.publicUrl;
+    if(kind==='avatar')avatarPath=url;else coverPath=url;
+   }
+   const payload={full_name:profile.full_name.trim(),phone:profile.phone.trim()||null,country:profile.country.trim()||null,city:profile.city.trim()||null,birth_date:profile.birth_date,birth_year:Number(profile.birth_date.slice(0,4)),avatar_url:avatarPath,cover_url:coverPath,interests:Array.isArray(profile.interests)?profile.interests:[],preferred_currency:profile.preferred_currency||'MAD'};
+   const {error}=await supabase.from('profiles').update(payload).eq('id',user.id);
+   if(error)throw error;
+   setProfile(p=>({...p,...payload}));setAvatarPreview(avatarPath||'');setCoverPreview(coverPath||'');setAvatarFile(null);setCoverFile(null);
+   setProfileMessage('Votre profil a été enregistré.');
+  }catch(error){
+   if(uploaded.length)await supabase.storage.from('profile-media').remove(uploaded).catch(()=>{});
+   setProfileMessage(error?.message||'Impossible d’enregistrer votre profil. Réessayez.');
+  }finally{setProfileSaving(false)}
+ }
 async function startWhatsAppLink(){
  if(!supabase||!user)return;
  setWhatsAppLink(v=>({...v,loading:true,message:''}));
