@@ -21,5 +21,5 @@ jobs:
         env:
           VITE_SUPABASE_URL: https://jiedaiymjjyumjxwldao.supabase.co
           VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_4i0t2PmZldsM-9grZW8_MQ_1ycQJIZU
-      - run: npm install --no-save wrangler@3.90.0
+      - run: npm install --no-save wrangler@4.177.0
       - run: npx wrangler deploy --dry-run
