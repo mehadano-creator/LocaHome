@@ -3,6 +3,22 @@ const SUPABASE_KEY = "sb_publishable_4i0t2PmZldsM-9grZW8_MQ_1ycQJIZU";
 const SITE = "https://www.locahome.app";
 const headers = { apikey: SUPABASE_KEY };
 
+function withSecurityHeaders(response, request) {
+  const responseHeaders = new Headers(response.headers);
+  responseHeaders.set("X-Content-Type-Options", "nosniff");
+  responseHeaders.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  responseHeaders.set("X-Frame-Options", "SAMEORIGIN");
+  responseHeaders.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(self)");
+  if (new URL(request.url).protocol === "https:") {
+    responseHeaders.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: responseHeaders
+  });
+}
+
 const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 }[char]));
@@ -85,7 +101,7 @@ async function listingImage(id) {
   const responseHeaders = new Headers(imageResponse.headers);
   responseHeaders.set("Cache-Control", "public, max-age=3600, s-maxage=86400");
   responseHeaders.set("X-Content-Type-Options", "nosniff");
-  return new Response(imageResponse.body, { status: 200, headers: responseHeaders });
+  return withSecurityHeaders(new Response(imageResponse.body, { status: 200, headers: responseHeaders }), new Request("https://locahome.app/og/listing/" + id));
 }
 
 async function listingSitemap() {
@@ -120,8 +136,8 @@ export default {
       responseHeaders.set("Content-Type", "text/html; charset=utf-8");
       responseHeaders.set("Cache-Control", "public, max-age=60, s-maxage=300");
       responseHeaders.set("X-Content-Type-Options", "nosniff");
-      return new Response(request.method === "HEAD" ? null : html, { status: 200, headers: responseHeaders });
+      return withSecurityHeaders(new Response(request.method === "HEAD" ? null : html, { status: 200, headers: responseHeaders }), request);
     }
-    return env.ASSETS.fetch(request);
+    return withSecurityHeaders(await env.ASSETS.fetch(request), request);
   }
 };
