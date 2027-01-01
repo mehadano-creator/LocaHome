@@ -51,7 +51,7 @@ jobs:
           fi
       - name: Install Wrangler
         if: steps.cloudflare.outputs.available == 'true'
-        run: npm install --no-save wrangler@3.90.0
+        run: npm install --no-save wrangler@4.177.0
       - name: Deploy to Cloudflare
         if: steps.cloudflare.outputs.available == 'true'
         run: npx wrangler deploy
