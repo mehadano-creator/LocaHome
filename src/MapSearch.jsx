@@ -56,17 +56,28 @@ export default function MapSearch({listings=[],onSelectListing,formatPrice,focus
  formatPriceRef.current=formatPrice
  useEffect(()=>{
   let cancelled=false
+  let resizeObserver=null
+  let resizeTimer=null
+  let resizeHandler=null
   loadLeaflet().then(async L=>{
    if(cancelled||!mapElement.current)return
    const map=L.map(mapElement.current,{scrollWheelZoom:false,preferCanvas:true}).setView([31.8,-7.1],5.5)
    mapRef.current=map
    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map)
    markersRef.current=L.featureGroup().addTo(map)
+   // Recalculate Leaflet dimensions whenever responsive layout, browser chrome,
+   // or device orientation changes (including Android desktop-site emulation).
+   const invalidateMapSize=()=>{if(!cancelled)window.requestAnimationFrame(()=>{if(!cancelled&&mapRef.current===map)map.invalidateSize({pan:false})})}
+   resizeHandler=invalidateMapSize
+   if(typeof ResizeObserver!=='undefined'&&mapElement.current){resizeObserver=new ResizeObserver(invalidateMapSize);resizeObserver.observe(mapElement.current)}
+   window.addEventListener('resize',invalidateMapSize,{passive:true})
+   window.addEventListener('orientationchange',invalidateMapSize,{passive:true})
+   resizeTimer=window.setTimeout(invalidateMapSize,180)
    // Use the latest listings: the map can finish loading after the first data fetch.
    await refreshMarkers(L,map,listingsRef.current,cancelled,formatPriceRef.current)
-   setTimeout(()=>map.invalidateSize(),120)
+   invalidateMapSize()
   }).catch(error=>{if(!cancelled)setMapError(error.message||'Erreur de chargement de la carte.')})
-  return()=>{cancelled=true;if(mapRef.current){mapRef.current.remove();mapRef.current=null;markersRef.current=null}}
+  return()=>{cancelled=true;if(resizeObserver)resizeObserver.disconnect();if(resizeTimer)window.clearTimeout(resizeTimer);if(resizeHandler){window.removeEventListener('resize',resizeHandler);window.removeEventListener('orientationchange',resizeHandler)}if(mapRef.current){mapRef.current.remove();mapRef.current=null;markersRef.current=null}}
  },[])
  useEffect(()=>{let cancelled=false;const map=mapRef.current;if(!map||!window.L)return;refreshMarkers(window.L,map,listings,cancelled,formatPrice);return()=>{cancelled=true}},[listings,formatPrice])
  useEffect(()=>{const map=mapRef.current,group=markersRef.current;if(!focusListingId||!map||!group)return;group.eachLayer(marker=>{if(marker.listingId===String(focusListingId)){map.flyTo(marker.getLatLng(),Math.max(map.getZoom(),14),{duration:.65});marker.openPopup()}})},[focusListingId,locatedCount])
