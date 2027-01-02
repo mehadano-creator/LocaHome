@@ -240,7 +240,48 @@ useEffect(()=>{let active=true;const loadRates=async()=>{try{const cached=JSON.p
  useEffect(()=>{if(!listings.length)return;let active=true;let lastRefresh=Date.now();const refreshImages=async()=>{if(Date.now()-lastRefresh<30*60*1000)return;lastRefresh=Date.now();const refreshed=await attachListingImages(listings);if(active)setListings(current=>current.map(item=>{const next=refreshed.find(row=>row.id===item.id);return next?{...item,imageUrl:next.imageUrl,photoCount:next.photoCount}:item}))};const timer=setInterval(refreshImages,5*60*1000);const onFocus=()=>refreshImages();window.addEventListener('focus',onFocus);return()=>{active=false;clearInterval(timer);window.removeEventListener('focus',onFocus)}},[listings])
  useEffect(()=>{if(!user||!activeConversation||!supabase)return;let active=true;const refreshThread=async()=>{const {data,error}=await supabase.from('messages').select('id,sender_id,body,created_at').eq('conversation_id',activeConversation).order('created_at',{ascending:true});if(active&&!error&&data)setThreadMessages(current=>{const byId=new Map(current.map(item=>[item.id,item]));for(const item of data)byId.set(item.id,item);return [...byId.values()].sort((a,b)=>a.created_at.localeCompare(b.created_at))})};refreshThread();const timer=setInterval(refreshThread,10000);return()=>{active=false;clearInterval(timer)}},[user?.id,activeConversation])
  useEffect(()=>{if(!user||!supabase)return;let active=true;supabase.from('favorites').select('listing_id').eq('user_id',user.id).then(({data,error})=>{if(!active)return;if(error){setFavoriteError('تعذر تحميل المفضلة. حاول تحديث الصفحة.');return}setFavoriteError('');setFavorites((data||[]).map(x=>x.listing_id))});supabase.from('profiles').select('full_name,phone,country,city,birth_date,avatar_url,cover_url,interests,preferred_currency,host_status,identity_status,role').eq('id',user.id).maybeSingle().then(({data})=>{if(active&&data){setProfile({full_name:data.full_name||'',phone:data.phone||'',country:data.country||'',city:data.city||'',birth_date:data.birth_date||'',avatar_url:data.avatar_url||'',cover_url:data.cover_url||'',interests:Array.isArray(data.interests)?data.interests:[],preferred_currency:data.preferred_currency||'MAD'});setAvatarPreview(data.avatar_url||'');setCoverPreview(data.cover_url||'');setHostStatus(data.role==='admin'?'approved':(data.host_status||'none'));setIdentityStatus(data.identity_status||'unverified');setIsAdmin(data.role==='admin')}});supabase.from('billing_profiles').select('billing_name,billing_email,billing_address,billing_city,billing_country,company_name,tax_identifier').eq('user_id',user.id).maybeSingle().then(({data})=>{if(active&&data)setBilling({billing_name:data.billing_name||'',billing_email:data.billing_email||'',billing_address:data.billing_address||'',billing_city:data.billing_city||'',billing_country:data.billing_country||'Maroc',company_name:data.company_name||'',tax_identifier:data.tax_identifier||''})});supabase.from('identity_verifications').select('status').eq('user_id',user.id).order('created_at',{ascending:false}).limit(1).maybeSingle().then(({data})=>{if(active&&data)setIdentityRequestStatus(data.status||'none')});supabase.from('host_applications').select('host_kind,legal_name,business_name,phone,city,status').eq('user_id',user.id).order('created_at',{ascending:false}).limit(1).maybeSingle().then(({data})=>{if(active&&data){setHostStatus(current=>current==='approved'?'approved':(data.status||'pending'));setHostForm(p=>({...p,host_kind:data.host_kind||p.host_kind,legal_name:data.legal_name||'',business_name:data.business_name||'',phone:data.phone||'',city:data.city||''}))}});return()=>{active=false}},[user])
- async function submitIdentityVerification(e){e.preventDefault();if(!supabase||!user)return;if(!identityFront||!identityBack||!identitySelfie){setIdentityMessage('Ajoutez le recto, le verso et un selfie récent.');return}for(const file of [identityFront,identityBack]){if(!['image/jpeg','image/png','image/webp','application/pdf'].includes(file.type)||file.size>8388608){setIdentityMessage(t("Formats acceptés : JPG, PNG, WebP ou PDF, 8 Mo maximum par fichier."));return}}if(!['image/jpeg','image/png','image/webp'].includes(identitySelfie.type)||identitySelfie.size>8388608){setIdentityMessage('Le selfie doit être une image JPG, PNG ou WebP de 8 Mo maximum.');return}setIdentitySaving(true);setIdentityMessage('');const base=user.id+'/'+Date.now();const safeName=file=>file.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]/g,'-');const frontPath=base+'-recto-'+safeName(identityFront);const backPath=base+'-verso-'+safeName(identityBack);const selfiePath=base+'-selfie-'+safeName(identitySelfie);for(const [path,file,label] of [[frontPath,identityFront,'recto'],[backPath,identityBack,'verso'],[selfiePath,identitySelfie,'selfie']]){const upload=await supabase.storage.from('identity-documents').upload(path,file,{contentType:file.type,upsert:false});if(upload.error){setIdentitySaving(false);setIdentityMessage('Échec du dépôt ('+label+') : '+upload.error.message);return}}const {data,error}=await supabase.from('identity_verifications').insert({user_id:user.id,document_type:'national_id',front_path:frontPath,back_path:backPath,selfie_path:selfiePath}).select('status').single();setIdentitySaving(false);if(error){setIdentityMessage(error.message);return}setIdentityRequestStatus(data?.status||'pending');setIdentityFront(null);setIdentityBack(null);setIdentitySelfie(null);setIdentityMessage(t("Votre dossier a été envoyé en toute confidentialité. L’équipe LocaHome va le vérifier."));}async function submitHostApplication(e){
+ async function submitIdentityVerification(e){
+ e.preventDefault();
+ if(!supabase||!user||identitySaving)return;
+ if(!identityFront||!identityBack||!identitySelfie){setIdentityMessage('Ajoutez le recto, le verso et un selfie récent.');return}
+ for(const file of [identityFront,identityBack]){
+  if(!['image/jpeg','image/png','image/webp','application/pdf'].includes(file.type)||file.size>8388608){setIdentityMessage(t("Formats acceptés : JPG, PNG, WebP ou PDF, 8 Mo maximum par fichier."));return}
+ }
+ if(!['image/jpeg','image/png','image/webp'].includes(identitySelfie.type)||identitySelfie.size>8388608){setIdentityMessage('Le selfie doit être une image JPG, PNG ou WebP de 8 Mo maximum.');return}
+ setIdentitySaving(true);setIdentityMessage('');
+ const base=user.id+'/'+Date.now();
+ const safeName=file=>file.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]/g,'-').slice(-120)||'document';
+ const files=[
+  {path:base+'-recto-'+safeName(identityFront),file:identityFront,label:'recto'},
+  {path:base+'-verso-'+safeName(identityBack),file:identityBack,label:'verso'},
+  {path:base+'-selfie-'+safeName(identitySelfie),file:identitySelfie,label:'selfie'}
+ ];
+ const uploaded=[];
+ try{
+  for(const item of files){
+   const {error}=await supabase.storage.from('identity-documents').upload(item.path,item.file,{contentType:item.file.type,upsert:false});
+   if(error)throw new Error('Échec du dépôt ('+item.label+') : '+error.message);
+   uploaded.push(item.path);
+  }
+  const {data,error}=await supabase.from('identity_verifications').insert({
+   user_id:user.id,document_type:'national_id',
+   front_path:files[0].path,back_path:files[1].path,selfie_path:files[2].path
+  }).select('status').single();
+  if(error)throw error;
+  setIdentityRequestStatus(data?.status||'pending');
+  setIdentityFront(null);setIdentityBack(null);setIdentitySelfie(null);
+  setIdentityMessage(t("Votre dossier a été envoyé en toute confidentialité. L’équipe LocaHome va le vérifier."));
+ }catch(error){
+  if(uploaded.length){
+   const {error:cleanupError}=await supabase.storage.from('identity-documents').remove(uploaded);
+   if(cleanupError)console.warn('Identity document cleanup failed:',cleanupError.message);
+  }
+  setIdentityMessage(error?.message||'Impossible d’envoyer les documents. Réessayez.');
+ }finally{
+  setIdentitySaving(false);
+ }
+}
+async function submitHostApplication(e){
   e.preventDefault();
   if(!supabase||!user||hostSaving)return;
   if(!hostForm.legal_name.trim()||!hostForm.phone.trim()||!hostForm.city.trim()){
