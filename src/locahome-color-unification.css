@@ -839,3 +839,18 @@
   color: #f5f5f5 !important;
   border-color: #444 !important;
 }
+
+
+/* Prevent the repaired header from floating over or covering page content. */
+@media (max-width: 760px) {
+  #home .header {
+    position: relative !important;
+    top: auto !important;
+    z-index: 20 !important;
+    isolation: auto;
+  }
+  #home .nav {
+    position: relative;
+    z-index: 20;
+  }
+}
