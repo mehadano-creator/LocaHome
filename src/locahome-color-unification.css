@@ -893,35 +893,94 @@
 }
 
 
-/* Mobile header polish: compact two-row controls, then the main site links. */
+/* Final header layout: balanced desktop navigation and predictable mobile controls. */
+@media (min-width: 761px) {
+  #home .header {
+    height: auto;
+    min-height: 76px;
+    background: var(--lh-surface);
+    border-bottom: 1px solid var(--lh-line);
+  }
+  #home .nav {
+    min-height: 76px;
+    height: auto;
+    display: grid;
+    grid-template-columns: minmax(150px, 1fr) auto minmax(390px, 1.5fr);
+    align-items: center;
+    gap: clamp(12px, 1.6vw, 24px);
+    padding: 10px 28px;
+  }
+  #home .nav > .brand { min-width: 0; }
+  #home .nav > nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(14px, 2vw, 28px);
+    min-width: 0;
+    white-space: nowrap;
+  }
+  #home .nav > .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+    min-width: 0;
+  }
+  #home .nav > .actions > * {
+    flex: 0 1 auto;
+    min-width: 0;
+    min-height: 38px;
+    padding: 9px 11px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  #home .nav > .actions .language-picker { flex: 0 0 auto; }
+  #home .nav > .actions .language-picker select { max-width: 92px; }
+}
 @media (max-width: 760px) {
   #home .header {
     position: relative !important;
+    top: auto !important;
     z-index: 30 !important;
-    background: var(--surface, #fff);
-    border-bottom: 1px solid var(--line, #e5e7eb);
+    width: 100%;
+    height: auto !important;
+    min-height: 0 !important;
+    background: var(--lh-surface, #fff);
+    border-bottom: 1px solid var(--lh-line, #e5e5e5);
     box-shadow: 0 5px 18px rgba(15, 23, 42, .055);
   }
   #home .nav {
     display: flex !important;
     flex-direction: column !important;
     align-items: stretch !important;
+    justify-content: flex-start !important;
     gap: 0 !important;
+    width: 100%;
+    height: auto !important;
+    min-height: 0 !important;
+    box-sizing: border-box;
     padding: 10px 12px 8px !important;
   }
   #home .nav > .brand {
     order: 1 !important;
     align-self: flex-start !important;
-    margin-bottom: 8px !important;
+    flex: 0 0 auto;
+    min-width: 0;
+    min-height: 38px;
+    margin: 0 0 8px !important;
   }
   #home .nav > .actions {
     order: 2 !important;
     display: grid !important;
     grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
-    gap: 7px !important;
+    align-items: stretch;
+    gap: 6px !important;
     width: 100% !important;
-    padding: 0 0 9px !important;
+    min-width: 0;
+    max-width: 100%;
     margin: 0 !important;
+    padding: 0 0 9px !important;
     border: 0 !important;
     overflow: visible !important;
   }
@@ -932,8 +991,8 @@
     box-sizing: border-box !important;
     width: 100% !important;
     min-width: 0 !important;
-    max-width: none !important;
-    min-height: 38px !important;
+    max-width: 100% !important;
+    min-height: 39px !important;
     margin: 0 !important;
     padding: 7px 5px !important;
     border-radius: 11px !important;
@@ -946,16 +1005,22 @@
     grid-column: span 2 !important;
     min-width: 0 !important;
     padding-inline: 7px !important;
-    border: 1px solid var(--line, #e5e7eb) !important;
-    background: var(--surface-2, #f7f7f7) !important;
-    color: var(--ink, #171717) !important;
+    border: 1px solid var(--lh-line, #e5e5e5) !important;
+    background: var(--lh-canvas, #f7f7f7) !important;
+    color: var(--lh-ink, #111) !important;
+  }
+  #home .nav > .actions > .language-picker .language-globe {
+    display: inline-flex;
+    flex: 0 0 auto;
   }
   #home .nav > .actions > .language-picker select {
     display: block !important;
+    flex: 1 1 auto;
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
     height: 25px !important;
+    margin: 0;
     padding: 0 !important;
     border: 0 !important;
     background: transparent !important;
@@ -963,7 +1028,8 @@
     font-size: 10.5px !important;
   }
   #home .nav > .actions > .theme-toggle,
-  #home .nav > .actions > .primary {
+  #home .nav > .actions > .primary,
+  #home .nav > .actions > .outline:not(.notification-button) {
     grid-column: span 2 !important;
   }
   #home .nav > .actions > .notification-button,
@@ -973,6 +1039,7 @@
   #home .nav > nav {
     order: 3 !important;
     display: flex !important;
+    flex: 0 0 auto;
     align-items: center !important;
     justify-content: flex-start !important;
     gap: 6px !important;
@@ -981,10 +1048,11 @@
     min-height: 40px !important;
     margin: 0 !important;
     padding: 7px 0 1px !important;
-    border-top: 1px solid var(--line, #e5e7eb) !important;
+    border-top: 1px solid var(--lh-line, #e5e5e5) !important;
     border-bottom: 0 !important;
     overflow-x: auto !important;
     overflow-y: hidden !important;
+    white-space: nowrap;
     scrollbar-width: none !important;
   }
   #home .nav > nav::-webkit-scrollbar { display: none !important; }
@@ -1005,16 +1073,28 @@
     color: #7c3aed !important;
     font-weight: 700 !important;
   }
+  #home .nav > .actions button:focus-visible,
+  #home .nav > nav a:focus-visible {
+    outline: 2px solid #7c3aed;
+    outline-offset: 2px;
+  }
 }
-@media (max-width: 360px) {
+@media (max-width: 390px) {
   #home .nav { padding-inline: 9px !important; }
   #home .nav > .actions { gap: 5px !important; }
-  #home .nav > .actions > * { font-size: 9.5px !important; padding-inline: 3px !important; }
+  #home .nav > .actions > * { min-height: 37px !important; padding-inline: 3px !important; font-size: 9.5px !important; }
+  #home .nav > .actions > .language-picker { padding-inline: 5px !important; }
+  #home .nav > .actions > .language-picker select { font-size: 10px !important; }
   #home .nav > nav a { padding-inline: 10px !important; }
 }
 #home.dark-mode .header {
-  background: var(--surface, #111827) !important;
-  border-bottom-color: var(--line, #374151) !important;
+  background: #171717 !important;
+  border-bottom-color: #333 !important;
+}
+#home.dark-mode .nav > .actions > .language-picker {
+  background: #222 !important;
+  color: #f5f5f5 !important;
+  border-color: #444 !important;
 }
 #home.dark-mode .nav > nav a.active {
   background: rgba(167, 139, 250, .16) !important;
