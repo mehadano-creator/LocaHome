@@ -1542,3 +1542,146 @@
 @media(prefers-reduced-motion:reduce){
   #home .card,#home .cover img,#home .stays-actions button,#home .cat-list button,#home .search>button{transition:none!important}
 }
+
+
+/* LocaHome premium visual system — homepage, listing cards and account surfaces */
+#home{
+  --lh-accent:#7C3AED;
+  --lh-accent-hover:#6D28D9;
+  --lh-text:#171321;
+  --lh-muted:#746D7D;
+  --lh-border:#EAE5EF;
+  --lh-panel:#FFFFFF;
+}
+#home .header{
+  background:rgba(255,255,255,.94);
+  border-bottom:1px solid rgba(234,229,239,.88);
+  box-shadow:0 5px 24px rgba(35,20,50,.045);
+  backdrop-filter:blur(18px) saturate(155%);
+}
+#home .nav{max-width:1460px;gap:clamp(12px,2vw,28px)}
+#home .brand{flex-shrink:0}
+#home .nav nav{align-items:center;gap:clamp(12px,2vw,28px)}
+#home .nav nav a{font-weight:650;letter-spacing:-.01em}
+#home .actions{flex-shrink:0;gap:7px}
+#home .actions button{transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+#home .actions button:hover{transform:translateY(-1px)}
+#home .hero{
+  background-color:#21172f;
+  background-position:center 48%;
+}
+#home .hero:before{
+  background:linear-gradient(90deg,rgba(17,12,27,.82) 0%,rgba(25,16,38,.58) 52%,rgba(25,16,38,.16) 100%);
+}
+#home .hero-content{max-width:1360px}
+#home .eyebrow{border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.13);color:#E9D5FF}
+#home .hero h1{max-width:900px;text-shadow:0 3px 24px rgba(0,0,0,.16)}
+#home .hero h1 em{color:#C4A5FD}
+#home .hero p{max-width:620px;color:rgba(255,255,255,.88)}
+#home .search{
+  border:1px solid rgba(234,229,239,.9);
+  box-shadow:0 18px 48px rgba(24,12,39,.16);
+}
+#home .search label{border-color:#EEE9F3}
+#home .search label small{color:#776C82}
+#home .search>button{background:linear-gradient(135deg,#8B5CF6,#6D28D9);box-shadow:0 6px 18px rgba(124,58,237,.18)}
+#home .categories{padding-top:100px}
+#home .cat-title h2{font-size:clamp(21px,2vw,27px);letter-spacing:-.7px}
+#home .cat-list button{background:#fff;border-color:#E9E3EF;color:#453B50}
+#home .cat-list button.chosen{background:#F3E8FF;border-color:#D8B4FE;color:#5B21B6}
+#home .stays{padding-top:34px}
+#home .section-title{margin-bottom:26px}
+#home .section-title h2{font-size:clamp(27px,3vw,36px);letter-spacing:-1.3px}
+#home .section-title p{max-width:560px;line-height:1.7}
+#home .cards{gap:22px}
+#home .card{
+  border:1px solid #ECE7F0;
+  border-radius:20px;
+  background:#fff;
+  box-shadow:0 5px 22px rgba(34,18,48,.045);
+}
+#home .cover{background:#F3EFF7}
+#home .cover img{display:block}
+#home .cover span{background:rgba(255,255,255,.96);box-shadow:0 3px 12px rgba(0,0,0,.08)}
+#home .cover button{width:38px;height:38px;display:grid;place-items:center;box-shadow:0 3px 12px rgba(0,0,0,.10)}
+#home .card-info{padding:16px}
+#home .card-info>small{font-size:10px;letter-spacing:.015em}
+#home .card h3{font-size:16px;letter-spacing:-.25px}
+#home .card p{line-height:1.6}
+#home .card-info>strong{font-size:14px}
+#home .benefits{
+  border:1px solid #EEE8F3;
+  background:linear-gradient(135deg,#FFFFFF,#FAF7FD);
+  border-radius:22px;
+}
+#home .benefits b{font-size:12px}
+#home .benefits small{line-height:1.5}
+#home .host{
+  border:1px solid rgba(255,255,255,.1);
+  background:radial-gradient(circle at 88% 0%,rgba(167,139,250,.3),transparent 32%),linear-gradient(120deg,#171321,#302044 65%,#4C1D95);
+  border-radius:24px;
+}
+#home .host button{border-radius:13px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+#home footer{background:linear-gradient(145deg,#171321,#21172E)}
+#home .backdrop>.dialog{
+  box-shadow:0 30px 100px rgba(17,12,30,.32);
+}
+#home .backdrop>.dialog h2{letter-spacing:-.7px}
+#home .backdrop>.dialog .owner-item,
+#home .backdrop>.dialog .conversation-row,
+#home .backdrop>.dialog .notification-item{
+  transition:border-color .18s ease,background .18s ease,box-shadow .18s ease;
+}
+#home.dark-mode .header{background:rgba(24,19,31,.94);border-color:#393044}
+#home.dark-mode .cat-list button{background:#211B2A;border-color:#44394F;color:#E9E1F1}
+#home.dark-mode .cat-list button.chosen{background:#382653;border-color:#7651A9;color:#F0E5FF}
+#home.dark-mode .card{background:#211B2A;border-color:#40364A}
+#home.dark-mode .benefits{background:linear-gradient(135deg,#211B2A,#2A2036);border-color:#40364A}
+#home.dark-mode .host{background:radial-gradient(circle at 88% 0%,rgba(124,58,237,.22),transparent 32%),linear-gradient(120deg,#171321,#241A30 65%,#382653)}
+#home.dark-mode footer{background:linear-gradient(145deg,#100D16,#1B1424)}
+#home.dark-mode .backdrop>.dialog{
+  background:#211B2A!important;color:#F4EDF9!important;border-color:#45394F!important;
+}
+#home.dark-mode .backdrop>.dialog :is(h1,h2,h3,h4,b,strong,label){color:#F4EDF9!important}
+#home.dark-mode .backdrop>.dialog :is(p,small){color:#BFB3CA!important}
+#home.dark-mode .backdrop>.dialog :is(input:not([type=checkbox]):not([type=radio]),select,textarea){
+  background:#171321!important;color:#F4EDF9!important;border-color:#51445F!important;
+}
+#home.dark-mode .backdrop>.dialog .owner-item,
+#home.dark-mode .backdrop>.dialog .conversation-row,
+#home.dark-mode .backdrop>.dialog .notification-item,
+#home.dark-mode .backdrop>.dialog .admin-review{
+  background:#292132!important;border-color:#45394F!important;color:#F4EDF9!important;
+}
+#home.dark-mode .backdrop>.dialog .outline,
+#home.dark-mode .backdrop>.dialog .secondary,
+#home.dark-mode .backdrop>.dialog .close{
+  background:#2B2335!important;color:#F4EDF9!important;border-color:#51445F!important;
+}
+@media(min-width:1100px){
+  #home .hero{min-height:610px}
+  #home .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #home .cover{aspect-ratio:1.48/1;height:auto}
+}
+@media(min-width:1450px){
+  #home .cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:1099px) and (min-width:681px){
+  #home .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #home .cover{aspect-ratio:1.42/1;height:auto}
+  #home .nav{padding-inline:20px}
+  #home .nav nav{gap:12px}
+  #home .nav nav a{font-size:11px}
+}
+@media(max-width:680px){
+  #home .hero:before{background:linear-gradient(90deg,rgba(17,12,27,.84),rgba(25,16,38,.58))}
+  #home .categories{padding-top:32px}
+  #home .section-title h2{font-size:27px}
+  #home .card{border-radius:17px}
+  #home .cover{height:auto}
+  #home .benefits{border-radius:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  #home .actions button,#home .backdrop>.dialog .owner-item,
+  #home .backdrop>.dialog .conversation-row{transition:none!important}
+}
