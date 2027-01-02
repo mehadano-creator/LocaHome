@@ -102,3 +102,67 @@
   #home .brand .mark,#home .nav nav a:after,#home .cat-list button,#home .card,#home .cover img,#home footer a{transition:none!important}
   #home .card:hover,#home .cat-list button:hover,#home footer .social-links a:hover{transform:none!important}
 }
+
+
+/* Dialog usability pass: predictable viewport sizing on phones and desktops */
+#home .backdrop{
+  box-sizing:border-box;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  align-items:center;
+  padding:clamp(10px,2.5vh,24px);
+}
+#home .backdrop>.dialog{
+  box-sizing:border-box;
+  width:min(680px,100%);
+  max-width:100%;
+  max-height:calc(100vh - 32px);
+  max-height:calc(100dvh - 32px);
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  margin:auto;
+  scrollbar-gutter:stable;
+}
+#home .backdrop>.dialog.listing-detail{width:min(760px,100%)}
+#home .backdrop>.dialog.profile-dialog,
+#home .backdrop>.dialog.host-dialog{width:min(720px,100%)}
+#home .backdrop>.dialog :is(input,select,textarea,button){max-width:100%}
+#home .backdrop>.dialog img{max-width:100%}
+#home .backdrop>.dialog .close{
+  position:sticky;
+  float:right;
+  top:0;
+  margin:0 0 8px 10px;
+}
+#home[dir="rtl"] .backdrop>.dialog .close{float:left;margin:0 10px 8px 0}
+@media(max-width:680px){
+  #home .backdrop{place-items:start center;padding:10px}
+  #home .backdrop>.dialog{
+    width:100%;
+    max-height:calc(100vh - 20px);
+    max-height:calc(100dvh - 20px);
+    padding:20px 16px;
+    border-radius:20px;
+  }
+  #home .backdrop>.dialog.listing-detail,
+  #home .backdrop>.dialog.profile-dialog,
+  #home .backdrop>.dialog.host-dialog{width:100%}
+  #home .backdrop>.dialog .close{
+    top:0;
+    width:40px;
+    height:40px;
+    min-width:40px;
+    margin:0 0 8px 8px;
+  }
+  #home[dir="rtl"] .backdrop>.dialog .close{margin:0 8px 8px 0}
+  #home .owner-item{align-items:flex-start}
+  #home .owner-copy{flex:1;min-width:0}
+  #home .message-form{align-items:stretch}
+  #home .message-form button{flex:0 0 auto}
+}
+@media(max-width:360px){
+  #home .backdrop{padding:6px}
+  #home .backdrop>.dialog{max-height:calc(100dvh - 12px);padding:17px 12px}
+  #home .owner-item>img,#home .owner-placeholder{width:68px;height:68px;flex-basis:68px}
+}
