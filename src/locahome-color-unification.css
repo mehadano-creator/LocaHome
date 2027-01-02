@@ -666,3 +666,176 @@
   #home .nav>.actions>.language-picker select{font-size:10px}
   #home .nav>nav a{padding-right:9px;padding-left:9px}
 }
+
+
+/* Header recovery: keep the language selector visible and prevent mobile controls
+   from stretching into a broken two-column form. */
+@media (max-width: 760px) {
+  #home .header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    height: auto;
+    min-height: 0;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  #home .nav {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    box-sizing: border-box;
+    padding: 9px 12px 10px;
+  }
+  #home .nav > .brand {
+    display: flex;
+    align-self: flex-start;
+    flex: 0 0 auto;
+    min-width: 0;
+    min-height: 38px;
+    max-width: 100%;
+  }
+  #home .nav > nav {
+    order: 2;
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 5px;
+    width: 100%;
+    min-width: 0;
+    min-height: 38px;
+    box-sizing: border-box;
+    margin: 5px 0 0;
+    padding: 5px 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    scrollbar-width: none;
+  }
+  #home .nav > nav::-webkit-scrollbar { display: none; }
+  #home .nav > nav a {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    min-height: 30px;
+    padding: 6px 11px;
+    font-size: 12px;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  #home .nav > .actions {
+    order: 3;
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 7px;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 9px 0 0;
+    overflow: visible;
+    border: 0;
+  }
+  #home .nav > .actions > * {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 38px;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 8px 11px;
+    border-radius: 11px;
+    font-size: 11px;
+    line-height: 1.25;
+    white-space: nowrap;
+    text-align: center;
+    overflow-wrap: normal;
+  }
+  #home .nav > .actions > .language-picker {
+    display: inline-flex !important;
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: auto;
+    min-width: 118px;
+    max-width: 100%;
+    padding: 6px 9px;
+    border: 1px solid var(--line);
+    background: var(--surface-2, #f7f7f7);
+    color: var(--ink, #171717);
+  }
+  #home .nav > .actions > .language-picker .language-globe {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+  }
+  #home .nav > .actions > .language-picker select {
+    display: block !important;
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 78px;
+    max-width: 110px;
+    height: 27px;
+    margin: 0;
+    padding: 0 2px;
+    border: 0;
+    background: transparent !important;
+    color: inherit !important;
+    font: inherit;
+    font-size: 11px;
+    opacity: 1;
+    visibility: visible;
+    text-overflow: clip;
+  }
+  #home .nav > .actions > button {
+    display: inline-flex;
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 38px;
+    max-width: 100%;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  #home .nav > .actions > .logout-btn {
+    grid-column: auto;
+  }
+}
+@media (max-width: 390px) {
+  #home .nav { padding-right: 9px; padding-left: 9px; }
+  #home .nav > .actions { gap: 6px; }
+  #home .nav > .actions > * { min-height: 36px; padding: 7px 9px; font-size: 10px; }
+  #home .nav > .actions > .language-picker { min-width: 112px; }
+  #home .nav > .actions > .language-picker select { min-width: 74px; font-size: 10px; }
+  #home .nav > nav a { padding-right: 9px; padding-left: 9px; }
+}
+@media (prefers-color-scheme: dark) {
+  #home.dark-mode .nav > .actions > .language-picker {
+    background: #222 !important;
+    color: #f5f5f5 !important;
+    border-color: #444 !important;
+  }
+}
+#home.dark-mode .nav > .actions > .language-picker {
+  background: #222 !important;
+  color: #f5f5f5 !important;
+  border-color: #444 !important;
+}
